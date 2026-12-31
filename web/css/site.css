@@ -112,7 +112,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:32px;background:currentCol
 .slide label{font-weight:600}
 
 /* ---- 3. viewer */
-#viewer .wrap{display:grid;grid-template-columns:minmax(0,calc(max(370px,100vh - 330px)*var(--ar,1.176))) minmax(290px,400px);justify-content:space-between;gap:0 44px;align-items:start;padding-top:clamp(48px,5vw,76px)}
+#viewer .wrap{display:grid;grid-template-columns:minmax(0,calc(max(370px,100vh - 330px)*var(--ar,1.176))) minmax(290px,1fr);gap:0 44px;align-items:start;padding-top:clamp(48px,5vw,76px)}
 #viewer .head{margin-bottom:22px}
 #viewer .head,#viewer .strip{grid-column:1/-1}
 .strip{display:flex;gap:10px;overflow-x:auto;padding:5px 5px 14px;margin:0 -5px 14px;scrollbar-width:thin;scrollbar-color:#56655f transparent;position:relative;scroll-margin-top:12px}
@@ -325,3 +325,19 @@ th:first-child{text-align:left;padding-left:0}thead th{font-weight:600}tr.me{fon
 @media (pointer:coarse){.keys{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.hero .line{transition:opacity .2s linear!important}}
 @media (forced-colors:active){.wordmark span,.ghost span{color:CanvasText}.wordmark::before,.wordmark::after,.ghost::before,.ghost::after{content:none}}
+
+/* ---- webcam plate */
+#live{background:var(--dark-2)}
+#live .wrap{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2.2fr);gap:clamp(28px,4vw,72px);align-items:center}
+.live-text p{margin-top:22px;max-width:34em}
+.live-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:28px}
+.live-shoot{background:var(--silver);color:var(--ink);border:0;border-radius:2px;padding:14px 22px;font-weight:700}
+.live-file{text-decoration:underline;text-underline-offset:.2em;cursor:pointer;padding:12px 4px;position:relative}
+.live-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.live-file:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+.live-text .live-status{min-height:3em;color:var(--silver-2)}
+.live-stage{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.live-stage figure{margin:0}
+.live-stage canvas{width:100%;height:auto;background:#000}
+.live-stage figcaption{margin-top:8px;color:var(--silver-2)}
+@media (max-width:900px){#live .wrap,.live-stage{grid-template-columns:1fr}}

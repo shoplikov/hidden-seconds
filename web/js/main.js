@@ -30,3 +30,10 @@ const live = $('#live'), link = $('.to-live'), sync = () => { link.hidden = live
 new MutationObserver(sync).observe(live, { attributes: true, attributeFilter: ['hidden'] }); sync();
 
 document.documentElement.dataset.ready = '1';
+
+// Webcam demo: shown only when the network file is on the server and the browser can run it.
+if (window.Worker && window.WebAssembly) {
+  fetch('model/tritime.onnx', { method: 'HEAD' }).then(async r => {
+    if (r.ok) (await import('./live.js')).mountLive(live);
+  }).catch(() => {});
+}

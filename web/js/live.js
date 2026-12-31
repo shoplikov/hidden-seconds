@@ -6,14 +6,14 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 export function mountLive(root, { model = 'model/tritime.onnx' } = {}) {
   root.hidden = false;
-  root.innerHTML = `
+  root.innerHTML = `<div class="wrap">
     <div class="live-text"><h2>Make your own plate</h2>
-    <p>Hold still, then wave a hand. Your camera takes three exposures, blue, green and red, the way the 1911 camera did. The network then runs on this device. No picture leaves it.</p>
+    <p>Hold still, then wave a hand. Your camera takes three exposures, blue, green and red, one after another, as his camera did. The network then runs on this device. No picture leaves it.</p>
     <div class="live-actions"><button type="button" class="live-shoot">Use my camera</button>
     <label class="live-file">Use a video file<input type="file" accept="video/*"></label></div>
     <p class="live-status" role="status" aria-live="polite"></p></div>
     <div class="live-stage"><figure><canvas class="live-in" width="${W}" height="${H}"></canvas><figcaption>Three exposures stacked</figcaption></figure>
-    <figure><canvas class="live-out" width="${W}" height="${H}"></canvas><figcaption>Time restored</figcaption></figure></div>`;
+    <figure><canvas class="live-out" width="${W}" height="${H}"></canvas><figcaption>Time restored</figcaption></figure></div></div>`;
   const $ = s => root.querySelector(s), status = $('.live-status'), shoot = $('.live-shoot'), file = $('.live-file input');
   const cin = $('.live-in').getContext('2d'), cout = $('.live-out').getContext('2d');
   const grab = document.createElement('canvas'); grab.width = W; grab.height = H;
@@ -70,6 +70,18 @@ export function mountLive(root, { model = 'model/tritime.onnx' } = {}) {
     }
     worker.postMessage({ x, w: W, h: H, n: N, order: ORDER, job: ++job, model: new URL(model, document.baseURI).href }, [x.buffer]);
   }
+  async function example() {                          // before the first plate: one of the 1900s plates, already restored
+    const pic = name => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `media/00713/${name}.webp`; });
+    const crop = (i, c) => { const w = i.naturalWidth * .5, h = w * H / W; c.drawImage(i, i.naturalWidth * .46, i.naturalHeight * .06, w, h, 0, 0, W, H); };
+    const [ghost, ...fs] = await Promise.all(['ghost', 'f00', 'f03', 'f06', 'f09', 'f12'].map(pic));
+    if (job || busy) return;
+    crop(ghost, cin);
+    frames = new Array(N).fill(null);
+    fs.forEach((f, k) => { crop(f, g); frames[k * 2] = g.getImageData(0, 0, W, H); });
+    status.textContent = 'Shown now: smoke from plate 00713.'; loop();
+  }
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); example().catch(() => {}); } }, { rootMargin: '300px' }).observe(root);
+
   function fail(text) { status.textContent = text; worker?.terminate(); worker = null; lock(false); }
 
   shoot.addEventListener('click', async () => {
