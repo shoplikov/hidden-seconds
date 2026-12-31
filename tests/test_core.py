@@ -2,7 +2,7 @@ import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).pare
 import cv2, numpy as np, torch
 from hs.model import TriTime, warp
 from hs.plates import split, register
-from hs.degrade import damage, tone, passers_by
+from hs.degrade import damage, tone, passers_by, vivid
 
 
 def test_warp_moves_content():
@@ -44,9 +44,15 @@ def test_passers_by_only_changes_seen_exposures():
     changed = (y != x).flatten(2).any(2)
     assert part.any() and (~part).any()
     assert not changed[part][:, [0, 2, 4]].all(1).any()      # never in all three exposures
-    assert changed[~part][:, 2].all()                         # crossing figures are visible mid-way
+    assert changed[~part][:, 2].all()                         # the others are visible mid-way
+    assert (y[~part][:, 0] == y[~part][:, 4]).flatten(1).all(1).any()   # and some of them stand still
 
 
 def test_damage_mask_marks_damage():
     torch.manual_seed(0); x = torch.full((8, 3, 64, 64), .5); y, m = damage(x, with_mask=True)
     assert 0 < m.mean() < .3 and (y - .5).abs()[m > 0].mean() > 3 * (y - .5).abs()[m == 0].mean()
+
+
+def test_vivid_is_constant_in_time():
+    x = torch.rand(6, 1, 3, 16, 16).expand(6, 5, 3, 16, 16); y = vivid(x)
+    assert torch.equal(y[:, 0], y[:, 4]) and not torch.equal(y, x)

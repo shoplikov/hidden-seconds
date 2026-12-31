@@ -35,6 +35,16 @@ def camera_shift(a, b):
     return float(np.percentile(d, 30)) if len(d) > 15 else 99.  # the stillest third is background
 
 
+def handheld(path):
+    """Cheap first look: compare keyframes only, and drop videos whose camera clearly moves."""
+    c = av.open(path); s = c.streams.video[0]; s.codec_context.skip_frame = "NONKEY"; fr = []
+    for f in c.decode(s):
+        fr.append((f.time or 0, f.to_ndarray(format="rgb24", width=W, height=W * f.height // f.width // 2 * 2)))
+        if len(fr) == 5 or fr[-1][0] > 12: break
+    sh = [camera_shift(a[1], b[1]) for a, b in zip(fr, fr[1:]) if b[0] - a[0] > .3]
+    return bool(sh) and min(sh) > 2.5
+
+
 def work(path):
     """Write this video's clips once; a finished video leaves a .json, so reruns resume."""
     vid = Path(path).stem; done = OUT / f"{vid}.json"
@@ -42,7 +52,7 @@ def work(path):
     cv2.setNumThreads(1); res = []; rng = random.Random(vid)
     bucket = int(hashlib.md5(vid.encode()).hexdigest(), 16) % 20
     split = {0: "test", 1: "val"}.get(bucket, "train"); test = split == "test"
-    try: fr, fps = decode(path)
+    try: fr, fps = ([], 1) if handheld(path) else decode(path)
     except Exception: fr, fps = [], 1
     if fr:
         kept = 0

@@ -86,7 +86,7 @@ class TriTime(nn.Module):
 
     def features(self, x):
         n, _, h, w = x.shape
-        z = torch.stack([x, local_norm(x)], 2).view(n * 3, 2, h, w)
+        z = torch.stack([x, local_norm(x)], 2).reshape(n * 3, 2, h, w)
         out = []
         for i, e in enumerate(self.enc):
             z = e(z)

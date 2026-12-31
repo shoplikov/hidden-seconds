@@ -4,7 +4,7 @@ import numpy as np, torch, torch.nn.functional as F, lpips
 from torch.utils.data import Dataset, DataLoader
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from hs.model import TriTime, warp
-from hs.degrade import tone, damage, passers_by
+from hs.degrade import tone, damage, passers_by, vivid
 
 
 def index():
@@ -63,7 +63,7 @@ if __name__ == "__main__":
         for c in tr:
             for g in opt.param_groups:
                 g["lr"] = a.lr * min(1, step / 1000) * (.02 + .98 * .5 * (1 + math.cos(math.pi * min(1, step / a.steps))))
-            c, part = passers_by(c.cuda(non_blocking=True).float() / 255); c = tone(c); n = len(c)
+            c, part = passers_by(vivid(c.cuda(non_blocking=True).float() / 255)); c = tone(c); n = len(c)
             x, bad = damage(torch.stack([c[:, 2 * i, i] for i in range(3)], 1), with_mask=True)
             j = torch.randint(0, 5, (n,), device="cuda"); j = torch.where(part, j // 2 * 2, j); y = c[torch.arange(n), j]; t = j.float() / 2
             with torch.autocast("cuda", torch.bfloat16): o = net(x, t)

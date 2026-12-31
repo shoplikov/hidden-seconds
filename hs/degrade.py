@@ -41,19 +41,32 @@ def damage(x, with_mask=False):
     return (x, (torch.maximum(m, sc.float()) > .3).float()) if with_mask else x
 
 
+def vivid(clip):
+    """Stronger and different colours, the same at every moment. Without this the network can mistake a still
+    red cloth for something that was only there during the red exposure."""
+    n = clip.shape[0]; d = clip.device
+    grey = clip.mean(2, keepdim=True); s = 1 + 1.6 * torch.rand(n, 1, 1, 1, 1, device=d) ** 2
+    out = (grey + s * (clip - grey)).clamp(0, 1)
+    perm = torch.stack([torch.randperm(3, device=d) if torch.rand(()) < .3 else torch.arange(3, device=d) for _ in range(n)])
+    return torch.gather(out, 2, perm[:, None, :, None, None].expand_as(out))
+
+
 def passers_by(clip, p=.35, reach=70):
-    """Paste moving figures cut from other clips. Half cross the frame, half exist in only some exposures,
-    like people who walked in or out between two filters. Returns the clip and a flag: exposure moments only."""
+    """Paste moving figures cut from other clips. Some cross the frame, some stand still in vivid colour, and some exist
+    in only some exposures, like people who walked in or out between two filters. Returns the clip and a flag: exposure moments only."""
     n, k, _, h, w = clip.shape; d = clip.device
-    pick = torch.rand(n, device=d) < p; part = pick & (torch.rand(n, device=d) < .5)
+    pick = torch.rand(n, device=d) < p; part = pick & (torch.rand(n, device=d) < .4)
     r = lambda lo, hi: (torch.rand(n, device=d) * (hi - lo) + lo)
     tall = r(.25, .75) * h; wide = tall * r(.22, .5); cx, cy = r(.1, .9) * w, r(.35, .9) * h
     vx, vy = r(-1, 1) * reach, r(-.15, .15) * reach
+    still = ~part & (torch.rand(n, device=d) < .4)                      # vivid things that do not move at all
+    vx, vy = torch.where(still, 0., vx), torch.where(still, 0., vy)
+    dye = torch.where((still | (torch.rand(n, device=d) < .4))[:, None], torch.rand(n, 3, device=d) ** .7, 1.)[:, :, None, None]
     on = torch.ones(n, k, device=d)
     code = torch.randint(1, 7, (n,), device=d)                          # which of the three exposures see the figure
     for i in range(3):
         on[:, 2 * i] = torch.where(part, ((code >> i) & 1).float(), on[:, 2 * i])
-    src = clip.roll(1, 0)[:, 0]
+    src = clip.roll(1, 0)[:, 0] * dye
     yy, xx = torch.meshgrid(torch.arange(h, device=d).float(), torch.arange(w, device=d).float(), indexing="ij")
     out = []
     for f in range(k):
