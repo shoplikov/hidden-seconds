@@ -8,7 +8,7 @@ from multiprocessing import Pool
 from pathlib import Path
 import av, cv2, numpy as np
 H, W = 320, 448
-OUT = Path("data/clips"); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path("data/clips2"); OUT.mkdir(parents=True, exist_ok=True)
 
 
 def sources():
@@ -40,27 +40,28 @@ def work(path):
     vid = Path(path).stem; done = OUT / f"{vid}.json"
     if done.exists(): return json.loads(done.read_text())
     cv2.setNumThreads(1); res = []; rng = random.Random(vid)
-    test = int(hashlib.md5(vid.encode()).hexdigest(), 16) % 20 == 0
+    bucket = int(hashlib.md5(vid.encode()).hexdigest(), 16) % 20
+    split = {0: "test", 1: "val"}.get(bucket, "train"); test = split == "test"
     try: fr, fps = decode(path)
     except Exception: fr, fps = [], 1
     if fr:
         kept = 0
         for _ in range(12):
-            if kept >= (2 if test else 6): break
-            gap = 2 ** rng.uniform(-2, 1.4)                  # 0.25 to 2.6 s between exposures
+            if kept >= (6 if split == "train" else 2): break
+            g2 = max(1, round(2 ** rng.uniform(-2, 1.8) * fps / 2))   # whole frames, so t = .5 and 1.5 are exact
+            gap = 2 * g2 / fps                               # about 0.2 to 3.5 s between exposures
             exp = rng.choice([0, rng.uniform(0, .7)]) * gap  # exposure length
-            n = max(1, round(exp * fps)); g2 = gap * fps / 2
-            span = int(4 * g2) + n + 1
-            if span >= len(fr) or g2 < 1: continue
+            n = max(1, round(exp * fps)); span = 4 * g2 + n
+            if span >= len(fr): continue
             s = rng.randrange(len(fr) - span)
-            idx = [s + round(j * g2) for j in range(5)]
+            idx = [s + j * g2 for j in range(5)]
             if camera_shift(fr[idx[0]], fr[idx[4]]) > .7: continue
             y, x = rng.randrange(fr[0].shape[0] - H + 1), rng.randrange(fr[0].shape[1] - W + 1)
             clip = np.stack([np.mean([fr[i + k][y:y + H, x:x + W] for k in range(n)], 0) for i in idx]).round().astype(np.uint8)
             d = np.abs(clip[0].astype(int) - clip[4]).mean(2)
             mov = float((d > 12).mean())
             if not .015 < mov < .75: continue
-            res.append((clip, dict(video=vid, gap=round(gap, 3), exposure=round(exp, 3), moving=round(mov, 3), test=test))); kept += 1
+            res.append((clip, dict(video=vid, gap=round(gap, 3), exposure=round(exp, 3), moving=round(mov, 3), split=split, test=test))); kept += 1
     if res: np.save(OUT / f"{vid}.npy", np.stack([r[0] for r in res]))
     meta = [dict(file=vid, row=i, **r[1]) for i, r in enumerate(res)]
     done.write_text(json.dumps(meta)); return meta
@@ -72,6 +73,6 @@ if __name__ == "__main__":
     with Pool(int(sys.argv[1]) if len(sys.argv) > 1 else 7, maxtasksperchild=50) as p:
         for k, r in enumerate(p.imap_unordered(work, jobs, chunksize=2)):
             idx += r
-            if k % 50 == 0: print(k, len(jobs), len(idx), flush=True); json.dump(idx, open("data/clips.json", "w"))
-    json.dump(idx, open("data/clips.json", "w"))
-    print("DONE", len(idx), "train", sum(not i["test"] for i in idx), "videos", len({i["video"] for i in idx}))
+            if k % 50 == 0: print(k, len(jobs), len(idx), flush=True); json.dump(idx, open("data/clips2.json", "w"))
+    json.dump(idx, open("data/clips2.json", "w"))
+    print("DONE", len(idx), {k: sum(i["split"] == k for i in idx) for k in ("train", "val", "test")}, "videos", len({i["video"] for i in idx}))

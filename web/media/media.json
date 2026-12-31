@@ -1,0 +1,56 @@
+{
+ "933": {
+  "id": 933,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.728,
+  "repaired": 0.0,
+  "preview": true
+ },
+ "713": {
+  "id": 713,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 1.13,
+  "repaired": 0.0,
+  "preview": true
+ },
+ "1083": {
+  "id": 1083,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 1.429,
+  "repaired": 0.0,
+  "preview": true
+ },
+ "892": {
+  "id": 892,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 1.629,
+  "repaired": 0.0,
+  "preview": true
+ },
+ "941": {
+  "id": 941,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.961,
+  "repaired": 0.0,
+  "preview": true
+ },
+ "256": {
+  "id": 256,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 1.619,
+  "repaired": 0.0,
+  "preview": true
+ }
+}

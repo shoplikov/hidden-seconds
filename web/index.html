@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hidden Seconds: time inside 1910 colour photographs</title>
+<meta name="description" content="Each glass plate by Sergei Prokudin-Gorskii holds three moments. This project turns the colour ghosts back into time.">
+<meta name="theme-color" content="#0a0e0d">
+<link rel="icon" href="css/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="css/img/detail-e0.webp" as="image">
+<link rel="preload" href="css/img/detail-e1.webp" as="image">
+<link rel="preload" href="css/img/detail-e2.webp" as="image">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#run">Skip to the viewer</a>
+
+<main>
+<!-- 1. Opening -->
+<section id="top" class="hero" aria-label="Opening">
+  <div class="pin">
+    <canvas aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <header class="bar">
+      <a class="wordmark" href="#top" data-t="Hidden Seconds"><span>Hidden Seconds</span></a>
+      <nav aria-label="Sections">
+        <a href="#plate">Plate</a><a href="#run">Viewer</a><a href="#archive">Archive</a><a href="#how">How it works</a><a href="#live" class="to-live" hidden>Live</a>
+      </nav>
+    </header>
+
+    <div class="lines">
+      <p class="line on" data-from="-1" data-to=".07">One of these two is only passing through.</p>
+      <p class="line" data-from=".1" data-to=".27"><b class="b">Blue filter</b> A man waits. Something blurs past his legs.</p>
+      <p class="line" data-from=".3" data-to=".49"><b class="g">Green filter</b> A boy is here.</p>
+      <p class="line" data-from=".52" data-to=".69"><b class="r">Red filter</b> The boy is gone.</p>
+      <p class="line" data-from=".72" data-to=".83">Stack the three and you get colour. And a ghost.</p>
+      <div class="line last" data-from=".93" data-to="2">
+        <h1 class="ghost" data-t="Hidden Seconds"><span>Hidden Seconds</span></h1>
+        <p class="ru" lang="ru">Скрытые секунды</p>
+        <p>Around 1910 Sergei Prokudin-Gorskii exposed each glass plate three times, one after another. Every plate is a film with three frames.</p>
+        <p><a class="go" href="#plate">See the plate</a></p>
+      </div>
+    </div>
+
+    <div class="gauge" aria-hidden="true"><i class="tri" data-lit="012"><b></b><b></b><b></b></i></div>
+    <button class="hold" type="button" aria-describedby="hold-help">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="arc" cx="50" cy="50" r="46" pathLength="1"/></svg>
+      <span>Hold to run time</span>
+    </button>
+    <p id="hold-help" class="vh">Press and hold, tap once, or scroll. The picture moves through its three exposures and then shows the whole plate.</p>
+    <p class="vh">The opening picture is a detail of plate 933. In colour, a man in a cap stands by a hut and a second figure beside him appears only as green and magenta ghosts. In the green exposure alone, that figure is a barefoot boy in mid step.</p>
+  </div>
+</section>
+
+<!-- 2. The secret -->
+<section id="plate" class="table">
+  <div class="wrap two">
+    <div class="words">
+      <h2>One plate, three moments</h2>
+      <p class="ru" lang="ru">Одна пластинка, три момента</p>
+      <ol class="steps">
+        <li class="on">The glass holds three grey pictures. Prokudin-Gorskii took them one after another, through a blue, a green and a red filter.</li>
+        <li>Light each one in its own colour and slide them together.</li>
+        <li>What stood still turns into colour. What moved turns into ghosts. <strong>The defect is time.</strong></li>
+      </ol>
+      <div class="slide">
+        <label for="slide">Slide them together</label>
+        <input id="slide" type="range" min="0" max="1" step="0.001" value="0">
+        <output class="vh" for="slide" aria-live="polite"></output>
+      </div>
+    </div>
+    <canvas role="img" aria-label="A tall glass plate with three grey pictures of the same place, one above the other. The slider moves them together into one colour photograph."></canvas>
+  </div>
+</section>
+
+<!-- 3. The viewer -->
+<section id="viewer" class="dark" data-mode="moving">
+  <div class="wrap">
+    <div class="head"><h2>Run a plate</h2><p class="ru" lang="ru">Запустите время</p></div>
+    <div class="strip" id="run" role="group" aria-label="Choose a plate" tabindex="-1"></div>
+    <div class="room">
+      <div class="stage">
+        <canvas tabindex="0" role="img" aria-label="Plate"></canvas>
+        <i class="load" aria-hidden="true"></i>
+        <div class="tools" role="group" aria-label="Zoom">
+          <button type="button" class="focus">Best detail</button>
+          <button type="button" class="in" aria-label="Zoom in">+</button>
+          <button type="button" class="out" aria-label="Zoom out">&minus;</button>
+          <button type="button" class="fit">Whole plate</button>
+          <button type="button" class="big" aria-pressed="false"><span>Full screen</span></button>
+        </div>
+        <div class="wheel" hidden><i aria-hidden="true"></i><span>Colour is direction</span></div>
+      </div>
+      <div class="time">
+        <button type="button" class="play" aria-pressed="false"><i aria-hidden="true"></i><span>Play</span></button>
+        <div class="track">
+          <input type="range" min="0" max="2" step="0.005" value="0" aria-label="Time, from exposure 1 to exposure 3">
+          <div class="marks">
+            <button type="button" class="b"><i></i>Exposure 1 <em>blue</em></button>
+            <button type="button" class="g"><i></i>Exposure 2 <em>green</em></button>
+            <button type="button" class="r"><i></i>Exposure 3 <em>red</em></button>
+          </div>
+        </div>
+      </div>
+      <div class="modes" role="group" aria-label="Way of looking">
+        <button type="button" data-mode="usual" aria-pressed="false">Usual photo</button>
+        <button type="button" data-mode="moving" aria-pressed="true">Moving</button>
+        <button type="button" data-mode="speed" aria-pressed="false">What moves</button>
+        <button type="button" data-mode="glass" aria-pressed="false">What is real glass</button>
+      </div>
+      <p class="status"></p>
+    </div>
+    <aside class="side" aria-label="About this plate">
+      <div class="label" aria-live="polite"></div>
+      <p class="keys">Click the picture, then use the keys: <kbd>←</kbd> <kbd>→</kbd> time, <kbd>space</kbd> play, <kbd>1</kbd> to <kbd>4</kbd> way of looking, <kbd>+</kbd> <kbd>−</kbd> zoom, <kbd>f</kbd> full screen.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- 4. The archive -->
+<section id="archive" class="dark">
+  <div class="wrap">
+    <div class="head"><h2><span class="count">1,906</span> plates, by motion</h2><p class="ru" lang="ru">Весь архив</p></div>
+    <p class="lead">Each mark is one plate, drawn in its own blue, green and red light. Grey means still. The more the colours come apart, the more things moved. Outlined plates open in the viewer.</p>
+    <ul class="keyrow">
+      <li><canvas class="key" data-gap="0" data-light=".4" aria-hidden="true"></canvas>Still</li>
+      <li><canvas class="key" data-gap="8" data-light=".7" aria-hidden="true"></canvas>Some motion</li>
+      <li><canvas class="key" data-gap="20" data-light="1" aria-hidden="true"></canvas>Strong motion</li>
+    </ul>
+    <div class="ctl">
+      <div class="sort" role="group" aria-label="Order">
+        <button type="button" data-sort="number" aria-pressed="true">By plate number</button>
+        <button type="button" data-sort="motion" aria-pressed="false">Most motion first</button>
+      </div>
+      <form class="find"><label for="findn">Find plate №</label><input id="findn" name="n" type="number" inputmode="numeric" min="1" max="1910" placeholder="933"><button type="submit">Find</button></form>
+    </div>
+    <div class="map">
+    <canvas class="sky" tabindex="0" role="img" aria-label="All plates as a grid of marks. Use the arrow keys to move and Enter to open."></canvas>
+    <div class="info" aria-live="polite">
+      <i class="pic" aria-hidden="true"></i>
+      <p><b class="no"></b> <span class="t"></span><br><span class="m"></span></p>
+      <div class="act"></div>
+    </div>
+    </div>
+    <p class="note">Motion was measured by an automatic survey of small scans. It makes mistakes, mostly on water, leaves and damaged glass.</p>
+  </div>
+</section>
+
+<section id="live" hidden></section>
+
+<!-- 5. How it works -->
+<section id="how" class="table">
+  <div class="wrap">
+    <div class="head"><h2>How it works</h2><p class="ru" lang="ru">Как это устроено</p></div>
+
+    <div class="trick">
+      <div class="words">
+        <h3>Any modern video can teach it</h3>
+        <p>Nobody knows what the missing moments of a 1910 plate looked like. So we make our own plates. Take the blue from one moment of a video, the green from a later one, the red from later still. The ghosts look the same. But now we have the true frames to learn from, for free.</p>
+        <div class="slide"><label for="gapr">Time between the three moments</label><input id="gapr" type="range" min="0" max="60" step="1" value="34"></div>
+      </div>
+      <div class="fig" role="img" aria-label="Three frames of a sailing boat. Only blue is kept from the first, green from the second, red from the third. Added together they make a photo where the shore is sharp and the boat has colour ghosts.">
+        <div class="col"><canvas class="vid"></canvas><canvas class="chan"></canvas><span>keep the blue</span></div>
+        <div class="col"><canvas class="vid"></canvas><canvas class="chan"></canvas><span>keep the green</span></div>
+        <div class="col"><canvas class="vid"></canvas><canvas class="chan"></canvas><span>keep the red</span></div>
+        <div class="col sum"><canvas class="fake"></canvas><span>a new plate with known answers</span></div>
+      </div>
+    </div>
+
+    <div class="net">
+      <h3>What the network does</h3>
+      <ol class="steps5">
+        <li><div class="pics three"><i data-file="e0"></i><i data-file="e1"></i><i data-file="e2"></i></div><p><b>Reads</b> the three grey exposures. The same coat is dark through one filter and light through another, so it compares shapes, not brightness.</p></li>
+        <li><div class="pics"><i data-file="speed" class="k"></i></div><p><b>Measures</b> how every point moves, first roughly, then finely.</p></li>
+        <li><div class="pics"><i data-file="mid"></i></div><p><b>Shifts</b> all three exposures to the moment you ask for and <b>paints</b> one colour frame.</p></li>
+        <li><div class="pics rule" role="img" aria-label="At exposure 1 the blue channel is real glass. At exposure 2 the green one is. At exposure 3 the red one is. The other channels are inferred.">
+          <span></span><em>B</em><em>G</em><em>R</em>
+          <em>1</em><i class="b"></i><i></i><i></i>
+          <em>2</em><i></i><i class="g"></i><i></i>
+          <em>3</em><i></i><i></i><i class="r"></i></div>
+          <p><b>Puts the glass back.</b> At each exposure, one channel is the scan itself. The network may only touch it where it finds dust or a scratch.</p></li>
+      </ol>
+    </div>
+
+    <div id="results" hidden>
+      <h3>Does it work?</h3>
+      <p class="tested"></p>
+      <div class="dots"></div>
+      <div class="lines"><p class="sub"><b>PSNR, dB, by time between the three moments in the test videos</b> longer gaps are harder</p><div class="plot"></div></div>
+      <details><summary>All numbers in a table</summary><div class="scroll"><table></table></div></details>
+      <p class="tip" hidden></p>
+    </div>
+
+    <div class="ends">
+      <div>
+        <h3>What it cannot do</h3>
+        <ul class="plain">
+          <li>The time between exposures was not written down. We do not give speeds in metres or seconds, only as a share of the frame per gap.</li>
+          <li>Frames between exposures are inferred. So are two of the three colour channels at each exposure. They are a careful guess, not a record.</li>
+          <li>If something was there for only one exposure, its colour was never recorded. The network has to make it up.</li>
+          <li>Water, leaves and crowds change too much between exposures to follow each part.</li>
+          <li>It learned from modern video, which does not look like 1910.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Credits</h3>
+        <p>Photographs: Sergei Prokudin-Gorskii, about 1905 to 1915. Scans: <a href="https://www.loc.gov/collections/prokudin-gorskii/">Prokudin-Gorskii Collection</a>, Library of Congress, Prints and Photographs Division.</p>
+        <p>We are not the first to see time in these plates. The Library of Congress noted that the exposures follow one another, computed motion fields to line them up, and animated the moon in one plate. Read <a href="https://www.loc.gov/collections/prokudin-gorskii/articles-and-essays/color-photography-method/reconstructing-prokudin-gorskiis-color-photography-in-software">their account</a>, by Blaise Agüera y Arcas.</p>
+        <p>Type: Sofia Sans and Old Standard, both under the SIL Open Font License.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<noscript><p class="nojs">This page draws its pictures with JavaScript. Please turn it on. One plate as it is usually shown: <img src="media/00933/ghost.webp" alt="A hut and an obelisk. Beside the hut a man stands still and a second figure appears as green and magenta ghosts." width="1280" height="1088"></p></noscript>
+</body>
+</html>

@@ -25,6 +25,7 @@ import torch.nn.functional as F
 from hs.model import local_norm, warp
 
 PAIRS = ((0, 1), (1, 0), (1, 2), (2, 1))          # order of the four flows
+RAFT_UPDATES = 32                                 # as the authors use on Sintel; torchvision's default is only 12
 _raft = {}
 
 
@@ -80,7 +81,7 @@ def raft_flows(x, normalise=True):
     # sides must be multiples of 8 and at least 128
     ph, pw = max(128, -(-h // 8) * 8) - h, max(128, -(-w // 8) * 8) - w
     pad = lambda z: F.pad(z, (0, pw, 0, ph), mode="replicate")
-    flow = raft_model(x.device)(pad(g1), pad(g2))[-1][..., :h, :w]
+    flow = raft_model(x.device)(pad(g1), pad(g2), num_flow_updates=RAFT_UPDATES)[-1][..., :h, :w]
     return tuple(flow.split(n))
 
 

@@ -11,7 +11,7 @@ def tone(clip):
     return (clip.clamp(1e-4, 1) ** gamma * gain).clamp(0, 1)
 
 
-def damage(x):
+def damage(x, with_mask=False):
     n, c, h, w = x.shape; d = x.device
     # leftover registration error, under two pixels
     th = torch.eye(2, 3, device=d).repeat(n * c, 1, 1)
@@ -37,4 +37,5 @@ def damage(x):
     a = torch.rand(n, c, 1, 1, device=d) * 3.1416; o = torch.rand(n, c, 1, 1, device=d) * 2 - 1
     dist = (xx * a.cos() + yy * a.sin() + .06 * torch.sin(3 * yy + 6 * o) - o).abs() * w / 2
     sc = (1.2 - dist).clamp(0, 1) * (torch.rand(n, c, 1, 1, device=d) < .12)
-    return (x * (1 - sc) + sc * .95).clamp(0, 1)
+    x = (x * (1 - sc) + sc * .95).clamp(0, 1)
+    return (x, (torch.maximum(m, sc.float()) > .3).float()) if with_mask else x
