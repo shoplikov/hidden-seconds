@@ -51,34 +51,32 @@ class Res(nn.Module):
 
 def corr(a, b, r):
     """Local correlation of a against b in a (2r+1)^2 window."""
-    a, b = F.normalize(a.float(), dim=1), F.normalize(b.float(), dim=1)
+    a, b = F.normalize(a, dim=1), F.normalize(b, dim=1)
     n, c, h, w = a.shape
-    u = F.unfold(b, 2 * r + 1, padding=r).view(n, c, (2 * r + 1) ** 2, h, w)
-    return (a[:, :, None] * u).sum(1)
+    return (a[:, :, None] * F.unfold(b, 2 * r + 1, padding=r).view(n, c, -1, h, w)).sum(1)
 
 
 class TriTime(nn.Module):
-    def __init__(self, dims=(32, 64, 96, 144, 192), r=3):
+    def __init__(self, dims=(48, 80, 112, 144, 176), r=3, key=24):
         super().__init__()
         self.r, L = r, len(dims)
-        self.enc = nn.ModuleList()
+        self.enc = nn.ModuleList()                          # 1/2, 1/4, ... 1/32
         c = 2
-        for i, d in enumerate(dims):
-            self.enc.append(nn.Sequential(conv(c, d, 1 if i == 0 else 2), Res(d)))
+        for d in dims:
+            self.enc.append(nn.Sequential(conv(c, d, 2), Res(d)))
             c = d
+        self.key = nn.ModuleList([nn.Conv2d(d, key, 1) for d in dims])
         self.tag = nn.Parameter(torch.randn(3, dims[-1]) * .02)
         nc = 3 * (2 * r + 1) ** 2
         self.mot, self.up = nn.ModuleList(), nn.ModuleList()
-        for i in range(L - 1, 0, -1):                       # 1/16 ... 1/2
-            hid = 128 if i > 1 else 64
-            prev = 0 if i == L - 1 else 128
-            self.mot.append(nn.Sequential(conv(3 * dims[i] + nc + 6 + 1 + prev, hid), Res(hid), Res(hid)))
+        for i in range(L - 1, -1, -1):                      # coarse to fine; no correlation at 1/2
+            hid = 128 if i else 64
+            self.mot.append(nn.Sequential(conv(3 * dims[i] + (nc if i else 0) + 7 + (0 if i == L - 1 else 128), hid), Res(hid), Res(hid)))
             self.up.append(nn.Conv2d(hid, 6, 3, 1, 1))
         for u in self.up:
             nn.init.zeros_(u.weight); nn.init.zeros_(u.bias)
-        s = (48, 96, 144, 192)
-        self.d = nn.ModuleList([nn.Sequential(conv((3 + 3 + 6 + 1 + 3 * dims[0]) if k == 0 else s[k - 1] + 3 * dims[k], s[k], 1 if k == 0 else 1), Res(s[k]))
-                                for k in range(4)])
+        s = (24, 72, 112, 160)                              # full, 1/2, 1/4, 1/8
+        self.d = nn.ModuleList([nn.Sequential(conv(13 if k == 0 else s[k - 1] + 3 * dims[k - 1], s[k]), Res(s[k])) for k in range(4)])
         self.pool = nn.AvgPool2d(2)
         self.u = nn.ModuleList([nn.Sequential(conv(s[k + 1] + s[k], s[k]), Res(s[k])) for k in (2, 1, 0)])
         self.out = nn.Conv2d(s[0], 4, 3, 1, 1)              # colour residual + damage gate
@@ -98,19 +96,21 @@ class TriTime(nn.Module):
         return out
 
     def forward(self, x, t, feats=None):
-        """x: N,3,H,W in 0..1 (H and W divisible by 16). t: N times in [0, 2]."""
+        """x: N,3,H,W in 0..1 (H and W divisible by 32). t: N times in [0, 2]."""
         n, _, H, W = x.shape
         feats = feats or self.features(x)
         k = torch.arange(3, device=x.device)[None] - t[:, None]                # i - t
         ks = k.reshape(n * 3, 1, 1, 1)
         vel = hid = None
         vels = []
-        for j, lvl in enumerate(range(len(feats) - 1, 0, -1)):
+        for j, lvl in enumerate(range(len(feats) - 1, -1, -1)):
             f = feats[lvl]; h, w = f.shape[-2:]
             vel = torch.zeros(n, 6, h, w, device=x.device) if vel is None else resize_flow(vel, (h, w))
             wf = warp(f, vel.view(n * 3, 2, h, w) * ks).view(n, 3, -1, h, w)
-            cv = torch.cat([corr(wf[:, a], wf[:, b], self.r) for a, b in ((0, 1), (1, 2), (0, 2))], 1)
-            z = [wf.flatten(1, 2), cv, vel / 8, t.view(n, 1, 1, 1).expand(n, 1, h, w)]
+            z = [wf.flatten(1, 2), vel / 8, t.view(n, 1, 1, 1).expand(n, 1, h, w)]
+            if lvl:
+                kf = self.key[lvl](wf.flatten(0, 1)).view(n, 3, -1, h, w)
+                z += [corr(kf[:, a], kf[:, b], self.r) for a, b in ((0, 1), (1, 2), (0, 2))]
             if hid is not None:
                 z.append(F.interpolate(hid, size=(h, w), mode="nearest"))
             hid = self.mot[j](torch.cat(z, 1))
@@ -120,11 +120,11 @@ class TriTime(nn.Module):
         flows = full.view(n * 3, 2, H, W) * ks
         wx = warp(x.reshape(n * 3, 1, H, W), flows).view(n, 3, H, W)
         tt = t.view(n, 1, 1, 1).expand(n, 1, H, W)
-        z = torch.cat([wx, x, full / 8, tt, warp(feats[0], flows).view(n, -1, H, W)], 1)
+        z = torch.cat([wx, x, full / 8, tt], 1)
         skips = []
         for i, d in enumerate(self.d):
             if i:
-                ff = feats[i]; h, w = ff.shape[-2:]
+                ff = feats[i - 1]; h, w = ff.shape[-2:]
                 fl = resize_flow(full, (h, w)).view(n * 3, 2, h, w) * ks
                 z = torch.cat([self.pool(z), warp(ff, fl).view(n, -1, h, w)], 1)
             z = d(z); skips.append(z)
