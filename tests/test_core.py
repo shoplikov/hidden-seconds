@@ -2,7 +2,7 @@ import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).pare
 import cv2, numpy as np, torch
 from hs.model import TriTime, warp
 from hs.plates import split, register
-from hs.degrade import damage, tone
+from hs.degrade import damage, tone, passers_by
 
 
 def test_warp_moves_content():
@@ -36,3 +36,17 @@ def test_split_order():
 def test_degrade_range():
     x = torch.rand(2, 5, 3, 64, 64); y = tone(x); z = damage(y[:, 0])
     assert y.shape == x.shape and 0 <= z.min() and z.max() <= 1
+
+
+def test_passers_by_only_changes_seen_exposures():
+    torch.manual_seed(1); x = torch.rand(1, 1, 3, 64, 64).expand(8, 5, 3, 64, 64) * torch.linspace(.2, 1, 8).view(8, 1, 1, 1, 1)
+    y, part = passers_by(x, p=1.)
+    changed = (y != x).flatten(2).any(2)
+    assert part.any() and (~part).any()
+    assert not changed[part][:, [0, 2, 4]].all(1).any()      # never in all three exposures
+    assert changed[~part][:, 2].all()                         # crossing figures are visible mid-way
+
+
+def test_damage_mask_marks_damage():
+    torch.manual_seed(0); x = torch.full((8, 3, 64, 64), .5); y, m = damage(x, with_mask=True)
+    assert 0 < m.mean() < .3 and (y - .5).abs()[m > 0].mean() > 3 * (y - .5).abs()[m == 0].mean()

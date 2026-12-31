@@ -39,3 +39,31 @@ def damage(x, with_mask=False):
     sc = (1.2 - dist).clamp(0, 1) * (torch.rand(n, c, 1, 1, device=d) < .12)
     x = (x * (1 - sc) + sc * .95).clamp(0, 1)
     return (x, (torch.maximum(m, sc.float()) > .3).float()) if with_mask else x
+
+
+def passers_by(clip, p=.35, reach=70):
+    """Paste moving figures cut from other clips. Half cross the frame, half exist in only some exposures,
+    like people who walked in or out between two filters. Returns the clip and a flag: exposure moments only."""
+    n, k, _, h, w = clip.shape; d = clip.device
+    pick = torch.rand(n, device=d) < p; part = pick & (torch.rand(n, device=d) < .5)
+    r = lambda lo, hi: (torch.rand(n, device=d) * (hi - lo) + lo)
+    tall = r(.25, .75) * h; wide = tall * r(.22, .5); cx, cy = r(.1, .9) * w, r(.35, .9) * h
+    vx, vy = r(-1, 1) * reach, r(-.15, .15) * reach
+    on = torch.ones(n, k, device=d)
+    code = torch.randint(1, 7, (n,), device=d)                          # which of the three exposures see the figure
+    for i in range(3):
+        on[:, 2 * i] = torch.where(part, ((code >> i) & 1).float(), on[:, 2 * i])
+    src = clip.roll(1, 0)[:, 0]
+    yy, xx = torch.meshgrid(torch.arange(h, device=d).float(), torch.arange(w, device=d).float(), indexing="ij")
+    out = []
+    for f in range(k):
+        t = f / 2 - 1; x0, y0 = cx + vx * t, cy + vy * t
+        u, v = (xx[None] - x0[:, None, None]) / wide[:, None, None], (yy[None] - y0[:, None, None]) / tall[:, None, None]
+        wob = .06 * torch.sin(9 * v + cx[:, None, None])
+        body = 1 - ((u + wob) / .5).abs() ** 3 - ((v - .12) / .38).abs() ** 3
+        head = .16 ** 2 - ((u * wide[:, None, None] / tall[:, None, None]) ** 2 * 2.2 + (v + .34) ** 2)
+        m = torch.maximum((body * 12).clamp(0, 1), (head * 400).clamp(0, 1)) * (on[:, f] * pick)[:, None, None]
+        g = torch.stack([(xx[None] - (vx * t)[:, None, None]) * 2 / (w - 1) - 1, (yy[None] - (vy * t)[:, None, None]) * 2 / (h - 1) - 1], -1)
+        tex = F.grid_sample(src, g, padding_mode="reflection", align_corners=True)
+        out.append(clip[:, f] * (1 - m[:, None]) + tex * m[:, None])
+    return torch.stack(out, 1), part

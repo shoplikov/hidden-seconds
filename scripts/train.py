@@ -4,12 +4,20 @@ import numpy as np, torch, torch.nn.functional as F, lpips
 from torch.utils.data import Dataset, DataLoader
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from hs.model import TriTime, warp
-from hs.degrade import tone, damage
+from hs.degrade import tone, damage, passers_by
+
+
+def index():
+    """The clip list grows while preparation is still running, so retry if it is mid-write."""
+    for _ in range(20):
+        try: return json.load(open("data/clips2.json"))
+        except ValueError: time.sleep(1)
+    raise RuntimeError("clips2.json is unreadable")
 
 
 class Clips(Dataset):
     def __init__(s, split, size=256):
-        s.rows = [r for r in json.load(open("data/clips2.json")) if r["split"] == split]; s.size, s.test = size, split != "train"
+        s.rows = [r for r in index() if r["split"] == split]; s.size, s.test = size, split != "train"
     def __len__(s): return len(s.rows)
     def __getitem__(s, i):
         r = s.rows[i]; c = np.load(f"data/clips2/{r['file']}.npy", mmap_mode="r")[r["row"]]
@@ -48,16 +56,16 @@ if __name__ == "__main__":
     print("params M", sum(p.numel() for p in net.parameters()) / 1e6, flush=True)
     opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], a.lr, weight_decay=1e-4)
     perc = lpips.LPIPS(net="vgg", verbose=False).cuda().requires_grad_(False)
-    tr = DataLoader(Clips("train"), a.bs, True, num_workers=7, drop_last=True, persistent_workers=True, pin_memory=True)
-    te = DataLoader(Clips("val"), 8, num_workers=2); print("clips", len(tr.dataset), len(te.dataset), flush=True)
     step, t0, log = 0, time.time(), {}
     while step < a.steps:
+        tr = DataLoader(Clips("train"), a.bs, True, num_workers=6, drop_last=True, pin_memory=True, prefetch_factor=4)   # rebuilt each epoch: new clips join
+        print("epoch clips", len(tr.dataset), flush=True)
         for c in tr:
             for g in opt.param_groups:
                 g["lr"] = a.lr * min(1, step / 1000) * (.02 + .98 * .5 * (1 + math.cos(math.pi * min(1, step / a.steps))))
-            c = tone(c.cuda(non_blocking=True).float() / 255); n = len(c)
+            c, part = passers_by(c.cuda(non_blocking=True).float() / 255); c = tone(c); n = len(c)
             x, bad = damage(torch.stack([c[:, 2 * i, i] for i in range(3)], 1), with_mask=True)
-            j = torch.randint(0, 5, (n,), device="cuda"); y = c[torch.arange(n), j]; t = j.float() / 2
+            j = torch.randint(0, 5, (n,), device="cuda"); j = torch.where(part, j // 2 * 2, j); y = c[torch.arange(n), j]; t = j.float() / 2
             with torch.autocast("cuda", torch.bfloat16): o = net(x, t)
             l1 = ((o["rgb"] - y) ** 2 + 1e-6).sqrt().mean()
             with torch.autocast("cuda", torch.bfloat16): lp = perc(o["rgb"].flip(1) * 2 - 1, y.flip(1) * 2 - 1).mean()
@@ -80,7 +88,7 @@ if __name__ == "__main__":
             if step % 200 == 0:
                 print(f"step {step} l1 {l1.item():.4f} lp {lp.item():.3f} warp {wl.item():.4f} gate {o['gate'].mean().item():.3f} true {bad.mean().item():.3f} {step / (time.time() - t0):.1f}it/s", flush=True)
             if step % 2500 == 0 or step == a.steps:
-                p, b = evaluate(ema, te); print(f"EVAL {step} psnr {p:.2f} naive {b:.2f}", flush=True)
+                p, b = evaluate(ema, DataLoader(Clips("val"), 8, num_workers=2)); print(f"EVAL {step} psnr {p:.2f} naive {b:.2f}", flush=True)
                 torch.save(dict(model=ema.state_dict(), step=step, psnr=p, args=vars(a)), out / "last.pt")
             if step >= a.steps: break
     print("TRAINDONE")
