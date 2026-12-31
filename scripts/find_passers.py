@@ -29,7 +29,7 @@ with ThreadPoolExecutor(4) as ex:
         b = [r for r in ex.map(load, ids[i:i + 24]) if r[1] is not None]
         for (n, x), fr in zip(b, run(b)):
             g = [cv2.GaussianBlur(f.mean(2), (0, 0), 1.2) for f in fr]
-            d = np.maximum(abs(g[0] - g[1]), abs(g[1] - g[2])); d[:14] = d[-14:] = 0; d[:, :14] = d[:, -14:] = 0
+            d = np.maximum(abs(g[0] - g[1]), abs(g[1] - g[2])); d[:40] = d[-64:] = 0; d[:, :40] = d[:, -40:] = 0   # archive labels sit near the edges
             local = cv2.GaussianBlur(np.clip(d - .12, 0, .5), (0, 0), 6)
             y, xx = np.unravel_index(local.argmax(), local.shape)
             s = float(local.max() / (local.mean() * 12 + .01))          # strong here, quiet elsewhere
