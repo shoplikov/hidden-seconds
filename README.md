@@ -86,8 +86,20 @@ flowchart TD
 ## Results
 
 <!-- results -->
-_The final benchmark is still running. Its numbers will appear here._
+Measured on 322 clips from 175 videos that were not used in training. PSNR and SSIM: higher is better. LPIPS: lower is better.
+
+| Method | PSNR | SSIM | LPIPS | PSNR, moving parts | PSNR, damaged input |
+|---|---|---|---|---|---|
+| Naive stack (standard practice) | 29.16 | 0.913 | 0.101 | 20.31 | 23.19 |
+| DIS optical flow + warp | 30.21 | 0.921 | 0.090 | 23.21 | 24.17 |
+| RAFT-large + warp | 30.53 | 0.928 | 0.089 | 22.26 | 24.11 |
+| RAFT-large + warp, no contrast normalisation | 30.47 | 0.928 | 0.088 | 22.26 | 24.08 |
+| **TriTime (ours)** | **34.75** | **0.961** | **0.037** | **27.30** | **27.67** |
+| TriTime: noflow | 34.28 | 0.958 | 0.040 | 26.61 | 27.40 |
 <!-- /results -->
+
+The motion step adds 0.5 dB on average and 0.7 dB on moving parts. For gaps over 2 seconds it adds nothing. Most of the gain over the
+baselines comes from learning to fill in the missing colours. Each version was trained once, so small differences are not certain.
 
 How to read this fairly: the optical-flow baselines are used as published and were not tuned for this task. On damaged
 input our network has an advantage, because it was trained on the same kind of simulated damage. The clean columns are the

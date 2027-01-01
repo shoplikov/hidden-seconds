@@ -248,7 +248,7 @@ def main(argv=None):
         if not sep or name in methods or name in BASELINES:
             p.error(f"--ckpts wants unique name=path, got {spec}")
         net, steps[name] = load_model(path, device)
-        methods[name] = ("TriTime (ours)" if k == 0 else f"TriTime: {name}", *model_method(net, device))
+        methods[name] = ("TriTime (ours)" if k == 0 else {"noflow": "TriTime without the motion step"}.get(name, f"TriTime: {name}"), *model_method(net, device))
     if not methods:
         p.error("nothing to evaluate")
 
