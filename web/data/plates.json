@@ -1,0 +1,348 @@
+[
+ {
+  "id": 933,
+  "title": "Monument to the opening of the Onega Canal",
+  "title_ru": "Монумент в память открытия Онежского канала",
+  "place": "Voznesenye",
+  "region": "Leningrad Oblast (then Olonets Governorate)",
+  "year": 1909,
+  "lat": 61.0103,
+  "lon": 35.4825,
+  "kind": "people",
+  "caption": "Two people by a fence, next to a small hut and a tall obelisk. One stands still. The other is there in only one of the three exposures.",
+  "focus": {
+   "x": 0,
+   "y": 0.62,
+   "w": 0.22,
+   "h": 0.33
+  },
+  "source_url": "https://commons.wikimedia.org/wiki/File:Gorskii_20933u.jpg"
+ },
+ {
+  "id": 1275,
+  "title": "Dmitrievsky Cathedral",
+  "title_ru": "Дмитриевский собор",
+  "place": "Vladimir",
+  "region": "Vladimir Governorate",
+  "year": 1911,
+  "lat": 56.1292,
+  "lon": 40.4107,
+  "kind": "clouds",
+  "caption": "Clouds pass behind a white stone cathedral from the 12th century.",
+  "focus": {
+   "x": 0,
+   "y": 0,
+   "w": 0.5,
+   "h": 0.5
+  },
+  "source_url": "https://tile.loc.gov/storage-services/service/pnp/prok/01200/01275v.jpg"
+ },
+ {
+  "id": 1742,
+  "title": "Kebab shop, Samarkand",
+  "title_ru": "Шашлычная. Самарканд",
+  "place": "Samarkand",
+  "region": "Uzbekistan",
+  "year": null,
+  "lat": 39.6542,
+  "lon": 66.9597,
+  "kind": "people",
+  "caption": "Men sit at an open food stall with bowls and bread. Watch the right edge: what was a coloured smear turns into a different figure in each exposure. Taken 1905-1915.",
+  "focus": {
+   "x": 0.62,
+   "y": 0.32,
+   "w": 0.38,
+   "h": 0.45
+  },
+  "source_url": "https://commons.wikimedia.org/wiki/File:Gorskii_21742u.jpg"
+ },
+ {
+  "id": 1571,
+  "title": "Factory and railway in a mountain valley",
+  "title_ru": "",
+  "place": "",
+  "region": "",
+  "year": null,
+  "lat": null,
+  "lon": null,
+  "kind": "people",
+  "caption": "Someone walks along the railway while smoke drifts from the chimneys. Plates with nearby numbers show Borjomi in Georgia, so this is probably the glass factory there.",
+  "focus": {
+   "x": 0.28,
+   "y": 0.7,
+   "w": 0.3,
+   "h": 0.22
+  },
+  "source_url": "https://tile.loc.gov/storage-services/service/pnp/prok/01500/01571v.jpg"
+ },
+ {
+  "id": 713,
+  "title": "River with boats and factory smoke",
+  "title_ru": "",
+  "place": "",
+  "region": "",
+  "year": null,
+  "lat": null,
+  "lon": null,
+  "kind": "smoke",
+  "caption": "A tall plume of dark smoke rises across a wide river lined with moored boats.",
+  "focus": {
+   "x": 0.55,
+   "y": 0.1,
+   "w": 0.4,
+   "h": 0.45
+  },
+  "source_url": "https://tile.loc.gov/storage-services/service/pnp/prok/00700/00713v.jpg"
+ },
+ {
+  "id": 1840,
+  "title": "Observing a solar eclipse near Cherniaevo Station, Golodnaia Steppe",
+  "title_ru": "Наблюдение солнечного затмения 1/I 1907 г. близ ст. Черняево в горах Тянь-Шаня над Салюктинскими копями. Голодная степь",
+  "place": "Above the Saliuktin mines, near Sulyukta",
+  "region": "Tian-Shan mountains",
+  "year": 1907,
+  "lat": 39.9333,
+  "lon": 69.5667,
+  "kind": "people",
+  "caption": "Men move around two telescopes on a snowy slope during a solar eclipse observation.",
+  "focus": {
+   "x": 0.3,
+   "y": 0.25,
+   "w": 0.67,
+   "h": 0.42
+  },
+  "source_url": "https://www.loc.gov/pictures/resource/prokc.21840/"
+ },
+ {
+  "id": 453,
+  "title": "Barges and a smoking chimney by a wide river",
+  "title_ru": "",
+  "place": "",
+  "region": "",
+  "year": null,
+  "lat": null,
+  "lon": null,
+  "kind": "smoke",
+  "caption": "Smoke from a distant chimney blows along the bank of a wide river.",
+  "focus": {
+   "x": 0.55,
+   "y": 0.2,
+   "w": 0.4,
+   "h": 0.3
+  },
+  "source_url": "https://tile.loc.gov/storage-services/service/pnp/prok/00400/00453v.jpg"
+ },
+ {
+  "id": 1460,
+  "title": "Workers under a timber structure",
+  "title_ru": "",
+  "place": "",
+  "region": "",
+  "year": null,
+  "lat": null,
+  "lon": null,
+  "kind": "people",
+  "caption": "A group of men pose among heavy logs. Most hold still, a few do not.",
+  "focus": {
+   "x": 0.5,
+   "y": 0.4,
+   "w": 0.45,
+   "h": 0.3
+  },
+  "source_url": "https://tile.loc.gov/storage-services/service/pnp/prok/01400/01460v.jpg"
+ },
+ {
+  "id": 451,
+  "title": "General view of Perm from Gorodskie Gorki",
+  "title_ru": "Общий вид на г. Пермь с Городских Горок",
+  "place": "Perm",
+  "region": "Perm Krai",
+  "year": 1910,
+  "lat": 58.0139,
+  "lon": 56.2489,
+  "kind": "smoke",
+  "caption": "Dark smoke rises over the city's roofs, factory and river.",
+  "focus": {
+   "x": 0.02,
+   "y": 0.08,
+   "w": 0.45,
+   "h": 0.35
+  },
+  "source_url": "https://commons.wikimedia.org/wiki/File:Sergei_Mikhailovich_Prokudin-Gorskii_-_General_view_of_the_city_of_Perm_from_Gorodskie_Gorki_%281910%29.jpg"
+ },
+ {
+  "id": 1169,
+  "title": "Borisoglebsky Monastery, Torzhok",
+  "title_ru": "Борисоглебский мужской монастырь. Торжок",
+  "place": "Torzhok",
+  "region": "Tver Oblast (then Tver Governorate)",
+  "year": 1910,
+  "lat": 57.0333,
+  "lon": 34.9667,
+  "kind": "water",
+  "caption": "The Tvertsa flows past a dirt road below the white walls and towers of a monastery.",
+  "focus": {
+   "x": 0.1,
+   "y": 0.65,
+   "w": 0.85,
+   "h": 0.3
+  },
+  "source_url": "https://www.loc.gov/pictures/resource/prokc.21169/"
+ },
+ {
+  "id": 1767,
+  "title": "Baiga (horsemen's games), Samarkand",
+  "title_ru": "Байга. Самарканд",
+  "place": "Samarkand",
+  "region": "Uzbekistan",
+  "year": null,
+  "lat": 39.6542,
+  "lon": 66.9597,
+  "kind": "people",
+  "caption": "Hundreds of riders and onlookers crowd a sandy hill; horses move below. Taken 1905-1915.",
+  "focus": {
+   "x": 0.05,
+   "y": 0.35,
+   "w": 0.9,
+   "h": 0.55
+  },
+  "source_url": "https://www.loc.gov/item/2018680215/"
+ },
+ {
+  "id": 1049,
+  "title": "Goritsky Resurrection Convent",
+  "title_ru": "Горицкий Воскресенский монастырь",
+  "place": "Goritsy",
+  "region": "Vologda Oblast (then Novgorod Governorate)",
+  "year": 1909,
+  "lat": 59.8667,
+  "lon": 38.2667,
+  "kind": "clouds",
+  "caption": "Heavy clouds move over the convent's domes, white wall and round corner tower.",
+  "focus": {
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.0,
+   "h": 0.4
+  },
+  "source_url": "https://commons.wikimedia.org/wiki/File:Trinity_Cathedral_in_Goritsky_Monastery.jpg"
+ },
+ {
+  "id": 1083,
+  "title": "Dormition Church in Devyatiny",
+  "title_ru": "Храм во имя Успения Божьей Матери в Девятинах",
+  "place": "Devyatiny",
+  "region": "Vologda Oblast",
+  "year": 1909,
+  "lat": 60.9194,
+  "lon": 36.7739,
+  "kind": "clouds",
+  "caption": "Clouds drift behind a white wooden church with silver domes and a graveyard of crosses.",
+  "focus": null,
+  "source_url": "https://commons.wikimedia.org/wiki/File:Gorskii_21083u.jpg"
+ },
+ {
+  "id": 956,
+  "title": "On the Vytegra River",
+  "title_ru": "На реке Вытегре",
+  "place": "Vytegra River",
+  "region": "Vologda Oblast (then Olonets Governorate)",
+  "year": 1909,
+  "lat": null,
+  "lon": null,
+  "kind": "clouds",
+  "caption": "Clouds cross the sky above calm water, a pine forest and a bare earth embankment.",
+  "focus": null,
+  "source_url": "https://www.loc.gov/pictures/resource/prok.00956/"
+ },
+ {
+  "id": 1051,
+  "title": "Chapel of Saint Cyril of Belozersk on Maura Hill",
+  "title_ru": "Часовня Кирилла Белозерского на горе Маура",
+  "place": "Maura Hill, near Goritsy",
+  "region": "Vologda Oblast (then Novgorod Governorate)",
+  "year": 1909,
+  "lat": 59.8667,
+  "lon": 38.2667,
+  "kind": "clouds",
+  "caption": "Dark clouds move fast above a small wooden chapel on a grassy hill.",
+  "focus": {
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.0,
+   "h": 0.45
+  },
+  "source_url": "https://www.loc.gov/resource/prokc.21051/"
+ },
+ {
+  "id": 608,
+  "title": "On the way to the Yuryuzan Bridge",
+  "title_ru": "По пути к Юрюзанскому мосту",
+  "place": "Yuryuzan River",
+  "region": "Ural Mountains",
+  "year": 1910,
+  "lat": null,
+  "lon": null,
+  "kind": "water",
+  "caption": "A river bends between rocky cliffs, with a railway cut along the right slope.",
+  "focus": null,
+  "source_url": "https://www.loc.gov/pictures/item/2018679592/"
+ },
+ {
+  "id": 369,
+  "title": "Monument on the Raevsky Redoubt, Borodino battlefield",
+  "title_ru": "Памятник на редуте Раевского. У Можайска. Бородино",
+  "place": "Borodino, near Mozhaisk",
+  "region": "Moscow Oblast",
+  "year": 1911,
+  "lat": 55.5167,
+  "lon": 35.8167,
+  "kind": "clouds",
+  "caption": "Large white clouds roll behind a tall memorial column on a grassy mound.",
+  "focus": {
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.0,
+   "h": 0.55
+  },
+  "source_url": "https://www.loc.gov/item/2018679970"
+ },
+ {
+  "id": 931,
+  "title": "Riverside settlement with a signal mast",
+  "title_ru": "",
+  "place": "",
+  "region": "",
+  "year": null,
+  "lat": null,
+  "lon": null,
+  "kind": "clouds",
+  "caption": "Layered clouds move over wooden houses, a signal mast and two strips of water.",
+  "focus": {
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.0,
+   "h": 0.4
+  },
+  "source_url": "https://tile.loc.gov/storage-services/service/pnp/prok/00900/00931v.jpg"
+ },
+ {
+  "id": 1017,
+  "title": "Chain tug with a caravan of barges, Mariinsky canal system",
+  "title_ru": "Туер с караваном",
+  "place": "Mariinsky water system",
+  "region": "",
+  "year": 1909,
+  "lat": null,
+  "lon": null,
+  "kind": "water",
+  "caption": "A steam chain tug pulls a line of barges along a broad river.",
+  "focus": {
+   "x": 0.12,
+   "y": 0.45,
+   "w": 0.85,
+   "h": 0.17
+  },
+  "source_url": "https://commons.wikimedia.org/wiki/File:Prokudin-Gorskii_toueur_and_barges.jpg"
+ }
+]
