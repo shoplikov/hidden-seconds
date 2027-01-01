@@ -2,7 +2,7 @@ import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).pare
 import cv2, numpy as np, torch
 from hs.model import TriTime, warp
 from hs.plates import split, register
-from hs.degrade import damage, tone, passers_by, vivid
+from hs.degrade import damage, tone, passers_by, vivid, dyed_things
 
 
 def test_warp_moves_content():
@@ -56,3 +56,10 @@ def test_damage_mask_marks_damage():
 def test_vivid_is_constant_in_time():
     x = torch.rand(6, 1, 3, 16, 16).expand(6, 5, 3, 16, 16); y = vivid(x)
     assert torch.equal(y[:, 0], y[:, 4]) and not torch.equal(y, x)
+
+
+def test_dyed_things_stand_still_and_are_strong():
+    torch.manual_seed(0); x = torch.full((8, 1, 3, 64, 64), .5).expand(8, 5, 3, 64, 64); y = dyed_things(x, p=1.)
+    assert torch.equal(y[:, 0], y[:, 4]) and 0 <= y.min() and y.max() <= 1
+    new = (y[:, 0] - x[:, 0]).abs().amax(1) > .1; sat = y[:, 0].amax(1) - y[:, 0].amin(1)
+    assert new.flatten(1).any(1).all() and sat[new].mean() > .2

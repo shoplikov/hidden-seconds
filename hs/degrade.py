@@ -51,11 +51,31 @@ def vivid(clip):
     return torch.gather(out, 2, perm[:, None, :, None, None].expand_as(out))
 
 
+def dyed_things(clip, p=.6, most=3):
+    """Paste still objects in strong dyes, plain or striped. A red cloth is dark through two of the filters, which looks
+    a lot like something seen only once. On the plates such cloth is common and real one-exposure visitors are rare."""
+    n, k, _, h, w = clip.shape; d = clip.device
+    yy, xx = torch.meshgrid(torch.arange(h, device=d).float(), torch.arange(w, device=d).float(), indexing="ij")
+    pick = torch.rand(n, device=d) < p; out = clip
+    for j in range(most):
+        r = lambda lo, hi: (torch.rand(n, device=d) * (hi - lo) + lo)[:, None, None]
+        on = pick if j == 0 else pick & (torch.rand(n, device=d) < .5)
+        a = r(-.5, .5) * 3.14 * (r(0, 1) < .5); x, y = xx[None] - r(.05, .95) * w, yy[None] - r(.05, .95) * h
+        u, v = (x * a.cos() + y * a.sin()) / (r(.03, .3) * h), (y * a.cos() - x * a.sin()) / (r(.03, .3) * h)
+        m = ((1 - u.abs() ** r(2, 9) - v.abs() ** r(2, 9)) * r(3, 30)).clamp(0, 1) * on[:, None, None]
+        strong = torch.where(torch.rand(n, 3, 4, device=d) < .5, torch.rand(n, 3, 4, device=d) * .25, .55 + .45 * torch.rand(n, 3, 4, device=d))
+        band = ((u * r(.5, 4) + 50).floor().long() % 4) * (r(0, 1) < .5)               # half of them striped
+        dye = torch.gather(strong, 2, band.flatten(1)[:, None].expand(n, 3, h * w)).view(n, 3, h, w)
+        tex = clip.roll(j + 1, 0)[:, 0].mean(1, keepdim=True) * .7 + .3
+        out = out * (1 - m[:, None, None]) + (tex * dye * m[:, None])[:, None]
+    return out
+
+
 def passers_by(clip, p=.35, reach=70):
     """Paste moving figures cut from other clips. Some cross the frame, some stand still in vivid colour, and some exist
     in only some exposures, like people who walked in or out between two filters. Returns the clip and a flag: exposure moments only."""
     n, k, _, h, w = clip.shape; d = clip.device
-    pick = torch.rand(n, device=d) < p; part = pick & (torch.rand(n, device=d) < .4)
+    pick = torch.rand(n, device=d) < p; part = pick & (torch.rand(n, device=d) < .2)
     r = lambda lo, hi: (torch.rand(n, device=d) * (hi - lo) + lo)
     tall = r(.25, .75) * h; wide = tall * r(.22, .5); cx, cy = r(.1, .9) * w, r(.35, .9) * h
     vx, vy = r(-1, 1) * reach, r(-.15, .15) * reach
