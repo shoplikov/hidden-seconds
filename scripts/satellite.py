@@ -6,6 +6,7 @@ therefore printed three times, in three colours. Neighbouring detector strips se
   python scripts/satellite.py adsb  2026-08-14 adsb.tar        keep the aircraft over Europe around the overpass
   python scripts/satellite.py scene S2C_32UMA_20260814_0_L2A   find planes, write out/<scene>.json and .npz crops
   python scripts/satellite.py match                            join both, write out/satellite.json
+  python scripts/satellite.py report                           print the accuracy
 """
 import json, os, sys, gzip, tarfile, time, urllib.request
 import xml.etree.ElementTree as ET
@@ -129,28 +130,41 @@ def match(far=500., margin=12.):
     A, rows, total = {}, [], 0
     for j in sorted((W / "out").glob("S2*.json")):
         s = json.loads(j.read_text()); day = s["time"][:10]
-        if day not in A: A[day] = json.loads((W / "adsb" / f"{day}.json").read_text())
+        if day not in A: A[day] = [dict(c, p=np.array(c["p"])) for c in json.loads((W / "adsb" / f"{day}.json").read_text())]
         t0 = calendar.timegm(time.strptime(s["time"][:19], "%Y-%m-%dT%H:%M:%S"))
+        near_t = []      # aircraft in the air at that moment, with the record around it
+        for c in A[day]:
+            p = c["p"]
+            if p[0, 0] - 5 <= t0 <= p[-1, 0] + 5:
+                k = np.searchsorted(p[:, 0], t0).clip(1, len(p) - 1)
+                if p[k, 0] - p[k-1, 0] <= 90: near_t.append((p[k, 1], p[k, 2], c, p[max(0, k-40):k+40]))
         for n, f in enumerate(s["planes"]):
             total += 1; best = []; kx = 111320 * np.cos(np.radians(f["lat"]))
             if any(r["day"] == day and np.hypot((r["lat"] - f["lat"]) * 111320, (r["lon"] - f["lon"]) * kx) < 400 for r in rows): total -= 1; continue
-            for c in A[day]:
-                p = np.array(c["p"])
-                if not (p[0, 0] - 5 <= t0 <= p[-1, 0] + 5): continue
-                k = np.searchsorted(p[:, 0], t0).clip(1, len(p) - 1)
-                if p[k, 0] - p[k-1, 0] > 90 or abs(p[k, 1] - f["lat"]) > .2: continue
+            for la0, lo0, c, p in near_t:
+                if abs(la0 - f["lat"]) > .2 or abs(lo0 - f["lon"]) > .35: continue
                 for t in np.arange(t0 - margin, t0 + margin + .1, .5):
                     la, lo, al, gs = (np.interp(t, p[:, 0], p[:, q]) for q in (1, 2, 3, 4)); near = p[np.abs(p[:, 0] - t).argmin()]
                     u = np.array(f["views"][0]["view"]) * al      # the plane is drawn away from the satellite by h * tan(angle)
                     e = np.hypot((la - f["lat"]) * 111320 - u[1], (lo - f["lon"]) * kx - u[0])
                     best.append((e, t - t0, al, gs, near[5], id(c), c["type"], c["name"]))
             best.sort(key=lambda b: b[0]); hit = best[0] if best and best[0][0] < far else None
-            rows.append(dict(day=day, scene=s["scene"], n=n, lat=f["lat"], lon=f["lon"], score=f["score"], views=f["views"], clear=len(f["views"]) == 1, d=f["d"], turn=f["turn"],
+            rows.append(dict(day=day, scene=s["scene"], n=n, lat=f["lat"], lon=f["lon"], score=f["score"], views=f["views"], clear=len(f["views"]) == 1, d=f["d"], turn=f["turn"], px=f["px"], corner=f["corner"],
                              raw=np.hypot(*velocity(f, f["views"][0], 0)), cruise=np.hypot(*velocity(f, f["views"][0], CRUISE)),
                              hit=None if hit is None else dict(miss=hit[0], dt=hit[1], alt=hit[2], speed=hit[3], track=hit[4], type=hit[6], name=hit[7])))
             if hit and rows[-1]["clear"]:
                 v = velocity(f, f["views"][0], hit[2]); rows[-1].update(speed=np.hypot(*v), heading=np.degrees(np.arctan2(v[0], v[1])) % 360)
     (W / "out" / "satellite.json").write_text(json.dumps(rows, indent=1, default=float)); return rows
+
+
+def report(rows):
+    """Errors in m/s over planes with a flight record and a clear colour order. Nothing is dropped as an outlier."""
+    ok = [r for r in rows if r["hit"] and r["clear"]]; true = np.array([r["hit"]["speed"] for r in ok]); turn = np.array([(r["heading"] - r["hit"]["track"] + 180) % 360 - 180 for r in ok])
+    print(f"found {len(rows)} | with a record {sum(r['hit'] is not None for r in rows)} | strips overlap {sum(r['hit'] is not None and not r['clear'] for r in rows)} | compared {len(ok)}")
+    for k, n in (("speed", "height from the record"), ("cruise", "height guessed, 11 km"), ("raw", "no height correction")):
+        e = np.array([r[k] for r in ok]) - true; a = np.abs(e)
+        print(f"{n:24s} median |error| {np.median(a):5.1f} m/s = {np.median(a / true) * 100:4.1f}% | 90% below {np.percentile(a, 90):5.1f} | bias {np.median(e):+5.1f} | r {np.corrcoef(true, true + e)[0, 1]:.3f}")
+    print(f"direction median |error| {np.median(np.abs(turn)):.1f} deg, 90% below {np.percentile(np.abs(turn), 90):.1f}; position median miss {np.median([r['hit']['miss'] for r in ok]):.0f} m")
 
 
 if __name__ == "__main__":
@@ -161,3 +175,4 @@ if __name__ == "__main__":
         for r in match():
             h = r["hit"]; print(r["scene"], f"z{r['score']:.0f} det{[(v['detector'], v['order']) for v in r['views']]} raw {r['raw']:.0f} cruise {r['cruise']:.0f}", "| no record" if h is None else "| strips overlap" if not r["clear"] else
                                 f"| measured {r['speed']:.0f} m/s {r['heading']:.0f}° | record {h['speed']:.0f} m/s {h['track']:.0f}° alt {h['alt']:.0f} miss {h['miss']:.0f} m dt {h['dt']:+.1f} {h['type']}")
+    elif c == "report": report(json.loads((W / "out" / "satellite.json").read_text()))

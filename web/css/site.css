@@ -341,3 +341,49 @@ th:first-child{text-align:left;padding-left:0}thead th{font-weight:600}tr.me{fon
 .live-stage canvas{width:100%;height:auto;background:#000}
 .live-stage figcaption{margin-top:8px;color:var(--silver-2)}
 @media (max-width:900px){#live .wrap,.live-stage{grid-template-columns:1fr}}
+
+/* ---- aircraft from orbit */
+#orbit{background:var(--dark-2)}
+#orbit strong{color:#fff}
+.sky-pick{display:flex;flex-wrap:wrap;gap:6px;margin:34px 0 18px}
+.sky-pick button{padding:0;border:0;background:none;line-height:0;opacity:.62;transition:opacity .15s ease}
+.sky-pick img{width:84px;height:84px;object-fit:cover}
+.sky-pick button:hover{opacity:1}
+.sky-pick [aria-pressed=true]{opacity:1;outline:3px solid var(--silver);outline-offset:0}
+.sky-room{display:grid;grid-template-columns:minmax(0,640px) minmax(280px,1fr);gap:clamp(28px,5vw,84px);align-items:center}
+.sky-stage canvas{width:100%;aspect-ratio:1;background:#000}
+.sky-stage .modes button{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:auto;padding:0 12px}
+.sky-stage .modes i{width:16px;height:14px;background:var(--c)}
+.sky-where,.sky-head,.sky-net{color:var(--silver-2)}
+.sky-side dl{margin:26px 0 22px;display:grid;gap:18px}
+.sky-side dt{font-size:17px}
+.sky-side dd{margin:0;font-size:22px}
+.sky-side dd b,.sky-big b:first-child{font:800 clamp(60px,6.4vw,96px)/.9 Sign,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.sky-net{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;max-width:30em}
+.sky-proof{margin-top:clamp(64px,8vw,120px);display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,5vw,84px);align-items:center}
+.sky-proof p{margin-top:18px;max-width:30em}
+.sky-big{font-size:20px}
+.sky-big b:first-child{display:block;margin-bottom:8px}
+.sky-plot{position:relative;min-height:300px;min-width:0}
+.sky-plot svg{display:block;overflow:visible}
+.sky-plot text{fill:var(--silver-2);font:400 15px Text,sans-serif}
+.sky-plot .grid{stroke:var(--line);stroke-width:1}
+.sky-plot .same{stroke:var(--silver-2);stroke-width:1.5}
+.sky-plot .pt{fill:var(--silver);stroke:var(--dark-2);stroke-width:1.5}
+.sky-plot .pt.on{fill:var(--focus)}
+.sky-tip{position:absolute;left:0;top:0;margin:0!important;max-width:none!important;white-space:nowrap;background:#fff;color:var(--ink);padding:7px 11px;font-size:15px;pointer-events:none}
+.sky-limits{margin-top:clamp(40px,5vw,70px);color:var(--silver-2);max-width:46em;font-size:17px}
+.sky-limits p+p{margin-top:10px}
+@media (max-width:900px){.sky-room,.sky-proof{grid-template-columns:1fr}}
+@media (max-width:760px){.sky-stage .modes{grid-template-columns:1fr 1fr 1fr}.sky-stage .modes button:first-child{grid-column:span 2}.sky-pick img{width:62px;height:62px}}
+
+/* ---- what went into it */
+.made{margin-top:clamp(64px,8vw,120px)}
+.made .tally{list-style:none;padding:0;margin:26px 0 clamp(48px,6vw,84px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:28px 40px;font-size:18px}
+.tally b{display:block;font:800 clamp(52px,5vw,76px)/.95 Sign,sans-serif;margin-bottom:6px}
+.wrong{margin-top:22px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 48px}
+.wrong li{border-top:1px solid #8b9a96;padding-top:14px}
+.wrong b{display:block;font-size:20px;margin-bottom:4px}
+.sky-stage .modes button{white-space:nowrap}
+.wrong{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.wrong{grid-template-columns:1fr}.sky-stage .modes button{font-size:16px;gap:7px;padding:0 6px}}

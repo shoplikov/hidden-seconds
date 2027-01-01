@@ -36,6 +36,7 @@ flowchart LR
 | Part | What it does |
 |---|---|
 | [Plate viewer](https://shoplikov.github.io/hidden-seconds/) | Scrub through time in selected plates, compare with the usual composite, zoom in |
+| Planes from orbit | The same colour ghosts in satellite images, turned into speeds and checked against flight records |
 | Archive map | All 1,906 plates in the Library of Congress set used here, sorted by how much moved |
 | Webcam plate | Takes three exposures with your camera and restores the motion on your own device |
 | `hs/` | The model, plate alignment, damage simulation and baselines |
@@ -92,6 +93,25 @@ How to read this fairly: the optical-flow baselines are used as published and we
 input our network has an advantage, because it was trained on the same kind of simulated damage. The clean columns are the
 fair comparison. The full protocol is at the top of [`scripts/evaluate.py`](scripts/evaluate.py).
 
+### The same ghosts from orbit
+
+The Sentinel-2 satellite records blue, green and red about half a second apart, so a flying plane is printed three times.
+There the clock is known, and the gap between the ghosts gives the speed. The method was fixed on one image and then run
+once on 108 others from three days, against public [adsb.lol](https://github.com/adsblol/globe_history_2026) flight records.
+
+| Planes compared | Typical speed error | Within 10% | Typical direction error |
+|---|---|---|---|
+| 512 | 2.6% | 92% | 0.8° |
+
+- The height used for the parallax correction comes from the flight record. With a fixed guess of 11 km the typical error is 4.2%.
+- The detector marked 1,287 spots and 740 had no flight record. The ones inspected were false alarms, mostly clouds and roofs.
+- 40 planes were off by more than 10%. For 32 the colour order was read backwards near the edge of a detector strip.
+- Speeds come from the distance between the ghosts. The plate network, unchanged, is used to remove the ghosts. It works at
+  the three recorded moments and fails between them, because the planes are tiny and jump far.
+- Measuring aircraft this way is known, see [Heiselberg 2019](https://www.mdpi.com/1424-8220/19/13/2873).
+
+Code: [`scripts/satellite.py`](scripts/satellite.py), [`scripts/satellite_net.py`](scripts/satellite_net.py).
+
 ## Quick start
 
 ```bash
@@ -146,6 +166,7 @@ python scripts/export_onnx.py web/model/tritime.onnx runs/main/last.pt
   Blaise Agüera y Arcas computed motion fields to register the plates and animated the moon in one of them.
 - Training video: stock clips from Pexels.
 - Baseline optical flow: [RAFT](https://arxiv.org/abs/2003.12039) and DIS (OpenCV).
+- Satellite images: modified Copernicus Sentinel data 2026. Flight records: adsb.lol, Open Database License.
 - Background and sources: [docs/HISTORY.md](docs/HISTORY.md).
 
 Code is under the [MIT license](LICENSE). Fonts and ONNX Runtime keep their own licences, included next to the files.

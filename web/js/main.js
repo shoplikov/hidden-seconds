@@ -4,13 +4,14 @@ import { plate } from './plate.js';
 import { viewer } from './viewer.js';
 import { atlas } from './atlas.js';
 import { how } from './how.js';
+import { orbit } from './orbit.js';
 
 const fail = where => e => console.warn(where, e);
 
 hero($('#top')).catch(fail('opening'));
 try { plate($('#plate')); } catch (e) { fail('plate')(e); }
 
-const [list, files, all, metrics] = await Promise.all(['data/plates.json', 'media/media.json', 'data/atlas.json', 'data/metrics.json'].map(json));
+const [list, files, all, metrics, sky] = await Promise.all(['data/plates.json', 'media/media.json', 'data/atlas.json', 'data/metrics.json', 'data/satellite.json'].map(json));
 
 // A plate is shown when its pictures exist. Text from plates.json wins, sizes come from media.json.
 const seen = new Set(), plates = [];
@@ -24,6 +25,8 @@ if (all?.length) {
   try { atlas($('#archive'), all, plates, (id, o) => v?.open(id, o)); } catch (e) { fail('archive')(e); }
 } else $('#archive').hidden = true;
 try { how($('#how'), plates, metrics); } catch (e) { fail('how')(e); }
+
+if (sky) { document.querySelectorAll('.sky-only').forEach(n => { n.hidden = false; }); $('[data-sky]').textContent = sky.sum.all; const o = $('#orbit'); o.hidden = false; $('.to-orbit').hidden = false; try { orbit(o, sky); } catch (e) { fail('satellite')(e); } }
 
 // The webcam section belongs to js/live.js. Its menu link appears when the section does.
 const live = $('#live'), link = $('.to-live'), sync = () => { link.hidden = live.hidden; };

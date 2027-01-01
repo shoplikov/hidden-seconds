@@ -26,7 +26,7 @@
     <header class="bar">
       <a class="wordmark" href="#top" data-t="Hidden Seconds"><span>Hidden Seconds</span></a>
       <nav aria-label="Sections">
-        <a href="#plate">Plate</a><a href="#run">Viewer</a><a href="#archive">Archive</a><a href="#how">How it works</a><a href="#live" class="to-live" hidden>Live</a>
+        <a href="#plate">Plate</a><a href="#run">Viewer</a><a href="#orbit" class="to-orbit" hidden>Satellite</a><a href="#archive">Archive</a><a href="#how">How it works</a><a href="#live" class="to-live" hidden>Live</a>
       </nav>
     </header>
 
@@ -119,6 +119,38 @@
   </div>
 </section>
 
+<!-- 3b. The same ghosts from orbit -->
+<section id="orbit" class="dark" hidden>
+  <div class="wrap">
+    <div class="head"><h2>It still happens, in orbit</h2><p class="ru" lang="ru">То же самое, на орбите</p></div>
+    <p class="lead">The European satellite Sentinel-2 also records blue, green and red one after another, about half a second apart. So a flying plane is printed three times, in three colours. People usually treat that as an error. But this time the clock is known, so <strong>the error is a speedometer.</strong></p>
+    <div class="sky-pick" role="group" aria-label="Choose a plane"></div>
+    <div class="sky-room">
+      <div class="sky-stage"><canvas role="img"></canvas><div class="modes" role="group" aria-label="Moment"></div></div>
+      <div class="sky-side">
+        <h3 class="sky-what"></h3><p class="sky-where"></p>
+        <dl><div><dt>Measured from the colours</dt><dd><b class="sky-ours"></b> km/h</dd></div><div><dt>Flight record</dt><dd><b class="sky-true"></b> km/h</dd></div></dl>
+        <p class="sky-head"></p>
+        <p class="sky-net">The single white plane is made by the same network as the 1910 plates. It never saw a satellite picture in training.</p>
+      </div>
+    </div>
+    <div class="sky-proof">
+      <div><h3>Checked against real flights</h3>
+        <p>We fixed the method on one image. Then we ran it once on <b data-n="scenes"></b> other images of Europe from <b data-n="days"></b> days and compared every plane with public flight records.</p>
+        <p class="sky-big"><b data-n="median"></b> typical speed error, over <b data-n="planes"></b> planes</p>
+        <p>The direction was off by <b data-n="turn"></b>. For <b data-n="within10"></b> of the planes the speed was within 10 percent. Each dot is one plane. On the line, both speeds are the same. We removed no outliers.</p></div>
+      <div class="sky-plot"></div>
+    </div>
+    <div class="sky-limits">
+      <p><b>What we did not hide.</b> A plane is high above the ground, so the satellite's own movement also shifts the colours. To correct that we take the height from the flight record. Without it, guessing 11 km for every plane, the typical error is <span data-n="cruise"></span>.</p>
+      <p>Our detector marked <span data-n="found"></span> spots. <span data-n="none"></span> of them had no flight record. The ones we looked at were false alarms, mostly clouds and roofs. Another <span data-n="overlap"></span> planes lie where two detector strips overlap and the colour order is unclear, so we gave them no speed.</p>
+      <p>40 planes were off by more than 10 percent. For 32 of them we had read the colour order backwards, near the edge of a strip, where the angle data is too coarse. Those are the dots far above the line. We found this after the test, so we explain it here and did not change the method or the score.</p>
+      <p>The speeds come from the distance between the ghosts, not from the network. The network removes the ghosts: the typical ghost lost <span data-n="gone"></span> of its brightness, and the plane got back <span data-n="back"></span> of its missing colours, over <span data-n="nets"></span> planes. Between the three moments it fails here, because the planes are tiny and jump far, so we do not show those frames.</p>
+      <p>Measuring planes this way is known: <a href="https://www.mdpi.com/1424-8220/19/13/2873">Heiselberg, 2019</a>. Satellite pictures: modified Copernicus Sentinel data 2026. Flight records: <a href="https://github.com/adsblol/globe_history_2026">adsb.lol</a>, Open Database License.</p>
+    </div>
+  </div>
+</section>
+
 <!-- 4. The archive -->
 <section id="archive" class="dark">
   <div class="wrap">
@@ -193,11 +225,28 @@
       <p class="tip" hidden></p>
     </div>
 
+    <div class="made" id="made">
+      <h3>What went into it</h3>
+      <ul class="tally">
+        <li><b>1,906</b> glass plates downloaded, aligned and measured</li>
+        <li><b>14,557</b> training clips cut from modern video</li>
+        <li><b>10 million</b> weights, trained from zero for 40,000 steps</li>
+        <li class="sky-only" hidden><b data-sky="all"></b> satellite images searched for planes</li>
+      </ul>
+      <h3>What went wrong on the way</h3>
+      <ol class="wrong">
+        <li><b>Red cloth faded in and out.</b> The network had seen too few strongly coloured things that stand still. We added them to the training data.</li>
+        <li><b>Standard motion methods beat us between exposures.</b> Our network was repairing glass that was not damaged, and its motion was too weak. We trained it on clean examples too and gave it motion hints.</li>
+        <li><b>A tiny walker left coloured ghosts.</b> The smallest person in training was 64 pixels tall. The one on the plate is about 25. We added tiny figures and drifting smoke, and trained again.</li>
+        <li class="sky-only" hidden><b>Some planes flew backwards.</b> Neighbouring detector strips on the satellite see the colours in opposite order. The file that comes with each image says which strip is which, so now we read it.</li>
+      </ol>
+    </div>
+
     <div class="ends">
       <div>
         <h3>What it cannot do</h3>
         <ul class="plain">
-          <li>The time between exposures was not written down. We do not give speeds in metres or seconds, only as a share of the frame per gap.</li>
+          <li>For the 1910 plates, the time between exposures was not written down. We do not give their speeds in metres or seconds, only as a share of the frame per gap.</li>
           <li>Frames between exposures are inferred. So are two of the three colour channels at each exposure. They are a careful guess, not a record.</li>
           <li>If something was there for only one exposure, its colour was never recorded. The network has to make it up.</li>
           <li>Water, leaves and crowds change too much between exposures to follow each part.</li>
