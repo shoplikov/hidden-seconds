@@ -1,4 +1,5 @@
 """Make clean video look like a scanned 1911 plate. Runs on the GPU."""
+import math
 import torch
 import torch.nn.functional as F
 
@@ -71,15 +72,17 @@ def dyed_things(clip, p=.6, most=3):
     return out
 
 
-def passers_by(clip, p=.35, reach=70):
+def passers_by(clip, p=.35, reach=70, size=(.25, .75), lone=.2, still=.4):
     """Paste moving figures cut from other clips. Some cross the frame, some stand still in vivid colour, and some exist
-    in only some exposures, like people who walked in or out between two filters. Returns the clip and a flag: exposure moments only."""
+    in only some exposures, like people who walked in or out between two filters. Returns the clip and a flag: exposure moments only.
+    reach: top speed in pixels per exposure gap, or None for a speed in proportion to the figure (small people far away)."""
     n, k, _, h, w = clip.shape; d = clip.device
-    pick = torch.rand(n, device=d) < p; part = pick & (torch.rand(n, device=d) < .2)
+    pick = torch.rand(n, device=d) < p; part = pick & (torch.rand(n, device=d) < lone)
     r = lambda lo, hi: (torch.rand(n, device=d) * (hi - lo) + lo)
-    tall = r(.25, .75) * h; wide = tall * r(.22, .5); cx, cy = r(.1, .9) * w, r(.35, .9) * h
-    vx, vy = r(-1, 1) * reach, r(-.15, .15) * reach
-    still = ~part & (torch.rand(n, device=d) < .4)                      # vivid things that do not move at all
+    tall = r(*size) * h; wide = tall * r(.22, .5); cx, cy = r(.1, .9) * w, r(.35, .9) * h
+    if reach is None: vx = tall * r(.3, 2.5) * torch.where(torch.rand(n, device=d) < .5, -1., 1.); vy = vx * r(-.6, .6)
+    else: vx, vy = r(-1, 1) * reach, r(-.15, .15) * reach
+    still = ~part & (torch.rand(n, device=d) < still)                      # vivid things that do not move at all
     vx, vy = torch.where(still, 0., vx), torch.where(still, 0., vy)
     dye = torch.where((still | (torch.rand(n, device=d) < .4))[:, None], torch.rand(n, 3, device=d) ** .7, 1.)[:, :, None, None]
     on = torch.ones(n, k, device=d)
@@ -100,3 +103,40 @@ def passers_by(clip, p=.35, reach=70):
         tex = F.grid_sample(src, g, padding_mode="reflection", align_corners=True)
         out.append(clip[:, f] * (1 - m[:, None]) + tex * m[:, None])
     return torch.stack(out, 1), part
+
+
+def far_away(clip, p=.5, most=3):
+    """A few tiny people, carts and birds, each crossing up to 2.5 times its own height per gap. One in five stands still."""
+    clip = clip.clone()
+    for i in range(most):
+        at = (torch.rand(len(clip), device=clip.device) < p / (i + 1)).nonzero()[:, 0]
+        if len(at) > 1: clip[at] = passers_by(clip[at], 1., None, (.035, .2), 0., .2)[0]        # needs two: figures are cut from each other
+    return clip
+
+
+def smoke(clip, p=.25):
+    """A drifting, slowly changing cloud of nearly grey smoke or steam in front of the scene. It is the same through all filters."""
+    at = (torch.rand(len(clip), device=clip.device) < p).nonzero()[:, 0]
+    if not len(at): return clip
+    whole, clip = clip.clone(), clip[at]; n, k, _, h, w = clip.shape; d = clip.device
+    r = lambda lo, hi: (torch.rand(n, 1, 1, device=d) * (hi - lo) + lo)
+    def noise():
+        z = 0
+        for i, s in enumerate((4, 8, 16, 32, 64)):
+            z = z + F.interpolate(torch.randn(n, 1, s, s, device=d), (h, w), mode="bicubic", align_corners=False) * .62 ** i
+        return z / 1.3
+    a, b = noise(), noise()
+    yy, xx = torch.meshgrid(torch.arange(h, device=d).float(), torch.arange(w, device=d).float(), indexing="ij")
+    cx, cy, rx, ry = r(.1, .9) * w, r(.1, .9) * h, r(.15, .6) * w, r(.12, .45) * h
+    vx, vy, turn, grow = r(-1, 1) * 28, r(-1, .3) * 20, r(.0, .5), r(-.05, .2)
+    shade = r(.03, .95)[:, None] * (1 + .12 * (torch.rand(n, 3, 1, 1, device=d) - .5)); dense = r(.4, 1.)
+    out = []
+    for f in range(k):
+        t = f / 2 - 1; x, y = xx[None] - vx * t, yy[None] - vy * t
+        g = torch.stack([x * 2 / (w - 1) - 1, y * 2 / (h - 1) - 1], -1); q = turn * (t + 1) * .5 * math.pi
+        z = F.grid_sample(a, g, padding_mode="reflection", align_corners=True)[:, 0] * q.cos() + F.grid_sample(b, g, padding_mode="reflection", align_corners=True)[:, 0] * q.sin()
+        e = 1 - (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2) / (1 + grow * t)
+        m = (torch.sigmoid(3 * (z + 1.5 * e.clamp(-3, 1))) * (e + .6).clamp(0, 1) * dense)[:, None]
+        out.append(clip[:, f] * (1 - m) + shade * m)
+    whole[at] = torch.stack(out, 1).clamp(0, 1)
+    return whole

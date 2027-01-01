@@ -2,7 +2,7 @@ import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).pare
 import cv2, numpy as np, torch
 from hs.model import TriTime, warp
 from hs.plates import split, register
-from hs.degrade import damage, tone, passers_by, vivid, dyed_things
+from hs.degrade import damage, tone, passers_by, vivid, dyed_things, far_away, smoke
 
 
 def test_warp_moves_content():
@@ -63,3 +63,17 @@ def test_dyed_things_stand_still_and_are_strong():
     assert torch.equal(y[:, 0], y[:, 4]) and 0 <= y.min() and y.max() <= 1
     new = (y[:, 0] - x[:, 0]).abs().amax(1) > .1; sat = y[:, 0].amax(1) - y[:, 0].amin(1)
     assert new.flatten(1).any(1).all() and sat[new].mean() > .2
+
+
+def test_far_away_figures_are_small_and_move():
+    torch.manual_seed(0); x = torch.rand(8, 1, 3, 1, 1).expand(8, 5, 3, 128, 128).clone(); y = far_away(x, p=1., most=1)
+    hit = ((y - x).abs().amax(2) > .05); assert hit.any() and hit.float().mean() < .1              # a few pixels only
+    assert (hit[:, 0] != hit[:, 4]).any()
+    assert torch.equal(x, far_away(x, p=0.))
+
+
+def test_smoke_drifts_and_is_nearly_grey():
+    torch.manual_seed(0); x = torch.zeros(8, 5, 3, 128, 128); y = smoke(x, p=1.)
+    assert y.min() >= 0 and y.max() <= 1 and (y[:, 0] - y[:, 4]).abs().mean() > .005
+    top = y.amax(2); assert ((top - y.amin(2)) <= .14 * top + 1e-5).all()
+    assert torch.equal(x, smoke(x, p=0.))

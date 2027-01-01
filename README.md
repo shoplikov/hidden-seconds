@@ -45,7 +45,8 @@ flowchart LR
 
 **No one has the true answer for a 1910 plate, so the training data is made from modern video.** Take blue from one
 moment, green from a later one and red from a later one still. The result has the same ghosts as a plate, and the true
-frames are known. Dust, scratches, fading and uneven exposure are added, along with people who appear in only one exposure.
+frames are known. Dust, scratches, fading and uneven exposure are added, along with drifting smoke, tiny distant figures and
+people who appear in only one exposure.
 
 ```mermaid
 flowchart LR
@@ -74,6 +75,8 @@ flowchart TD
 ```
 
 - **Motion is zero at its own moment by design.** Exposure `i` moves by `(i - t) * v_i`, so it stays put when `t = i`.
+- **Motion hints during training only.** Every third step, RAFT looks at the true colour frames and hints at where things
+  moved. The finished network never uses RAFT.
 - **Brightness cannot be trusted.** A red shirt is bright through one filter and dark through another. The encoder sees
   each exposure twice, raw and with local contrast normalised.
 - **The glass wins.** At `t = 0, 1, 2` one colour channel is the scan itself. A small gate may override it only where
@@ -115,8 +118,8 @@ One 24 GB GPU is enough. The scripts expect source videos as `.mp4` files in `da
 ```bash
 python scripts/survey.py          # download and score all plates
 python scripts/prepare.py 6       # videos to five-moment training clips, 6 processes
-python scripts/train.py --name main --steps 45000
-python scripts/train.py --name noflow --steps 45000 --noflow
+python scripts/train.py --name main --steps 40000
+python scripts/train.py --name noflow --steps 40000 --noflow
 python scripts/split_check.py     # drop test clips that resemble training clips
 python scripts/evaluate.py --ckpts ours=runs/main/last.pt noflow=runs/noflow/last.pt --data data/final --out web/data/metrics.json
 python scripts/export_onnx.py web/model/tritime.onnx runs/main/last.pt

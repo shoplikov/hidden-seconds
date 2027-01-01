@@ -4,7 +4,7 @@ import numpy as np, torch, torch.nn.functional as F, lpips
 from torch.utils.data import Dataset, DataLoader
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from hs.model import TriTime, warp
-from hs.degrade import tone, damage, passers_by, vivid, dyed_things
+from hs.degrade import tone, damage, passers_by, vivid, dyed_things, far_away, smoke
 
 
 def index():
@@ -79,7 +79,7 @@ if __name__ == "__main__":
         for c in tr:
             for g in opt.param_groups:
                 g["lr"] = a.lr * min(1, step / 1000) * (.02 + .98 * .5 * (1 + math.cos(math.pi * min(1, step / a.steps))))
-            c, part = passers_by(dyed_things(vivid(c.cuda(non_blocking=True).float() / 255))); c = tone(c); n = len(c)
+            c, part = passers_by(far_away(smoke(dyed_things(vivid(c.cuda(non_blocking=True).float() / 255))))); c = tone(c); n = len(c)
             x, bad = damage(torch.stack([c[:, 2 * i, i] for i in range(3)], 1), with_mask=True)
             own = torch.stack([c[:, 2 * i, i] for i in range(3)], 1); clean = (torch.rand(n, 1, 1, 1, device="cuda") < .3).float()
             x, bad = own * clean + x * (1 - clean), bad * (1 - clean)            # good glass must come out untouched
