@@ -58,11 +58,11 @@ export function mountLive(root, { model = 'model/tritime.onnx' } = {}) {
       worker.onerror = () => fail('This browser could not start the network.');
       worker.onmessage = ({ data: m }) => {
         if (m.type === 'progress') status.textContent = `Loading the network: ${(m.got / 1e6).toFixed(0)} MB${m.total ? ` of ${(m.total / 1e6).toFixed(0)}` : ''}`;
-        if (m.type === 'ready') status.textContent = m.backend === 'webgpu' ? 'Restoring time on your graphics card.' : 'Restoring time on your processor. This can take a minute.';
+        if (m.type === 'ready') status.textContent = m.backend === 'webgpu' ? 'Restoring time on this device.' : 'Restoring time on your processor. This can take a minute.';
         if (m.type === 'frame' && m.job === job) {
           const f = new ImageData(W, H), n = W * H;
           for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) f.data[i * 4 + 2 - c] = m.rgb[c * n + i] * 255; f.data[i * 4 + 3] = 255; }
-          frames[m.k] = f;
+          frames[m.k] = f; if (m.ms > 1200) status.textContent = 'Restoring time. This device is slow at it, so give it about a minute.';
         }
         if (m.type === 'done' && m.job === job) { status.textContent = 'Done. Try a faster or a slower wave.'; lock(false); }
         if (m.type === 'error') fail(`The network stopped: ${m.message}`);

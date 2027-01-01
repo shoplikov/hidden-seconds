@@ -4,53 +4,170 @@
   "w": 1280,
   "h": 1088,
   "frames": 13,
-  "speed": 0.728,
+  "speed": 0.573,
+  "repaired": 0.0001,
+  "preview": false
+ },
+ "1275": {
+  "id": 1275,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 1.822,
   "repaired": 0.0,
-  "preview": true
+  "preview": false
+ },
+ "1742": {
+  "id": 1742,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.035,
+  "repaired": 0.0,
+  "preview": false
+ },
+ "1571": {
+  "id": 1571,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.028,
+  "repaired": 0.0,
+  "preview": false
  },
  "713": {
   "id": 713,
   "w": 1280,
   "h": 1088,
   "frames": 13,
-  "speed": 1.13,
+  "speed": 0.378,
   "repaired": 0.0,
-  "preview": true
+  "preview": false
+ },
+ "1840": {
+  "id": 1840,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.08,
+  "repaired": 0.0001,
+  "preview": false
+ },
+ "453": {
+  "id": 453,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.157,
+  "repaired": 0.0,
+  "preview": false
+ },
+ "1460": {
+  "id": 1460,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.022,
+  "repaired": 0.0,
+  "preview": false
+ },
+ "451": {
+  "id": 451,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.314,
+  "repaired": 0.0,
+  "preview": false
+ },
+ "1169": {
+  "id": 1169,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.161,
+  "repaired": 0.0,
+  "preview": false
+ },
+ "1767": {
+  "id": 1767,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.33,
+  "repaired": 0.0001,
+  "preview": false
+ },
+ "1049": {
+  "id": 1049,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.491,
+  "repaired": 0.0,
+  "preview": false
  },
  "1083": {
   "id": 1083,
   "w": 1280,
   "h": 1088,
   "frames": 13,
-  "speed": 1.429,
+  "speed": 1.146,
   "repaired": 0.0,
-  "preview": true
+  "preview": false
  },
- "892": {
-  "id": 892,
+ "956": {
+  "id": 956,
+  "w": 1280,
+  "h": 1056,
+  "frames": 13,
+  "speed": 1.785,
+  "repaired": 0.0001,
+  "preview": false
+ },
+ "1051": {
+  "id": 1051,
   "w": 1280,
   "h": 1088,
   "frames": 13,
-  "speed": 1.629,
+  "speed": 0.975,
   "repaired": 0.0,
-  "preview": true
+  "preview": false
  },
- "941": {
-  "id": 941,
+ "608": {
+  "id": 608,
   "w": 1280,
   "h": 1088,
   "frames": 13,
-  "speed": 0.961,
-  "repaired": 0.0,
-  "preview": true
+  "speed": 0.945,
+  "repaired": 0.0001,
+  "preview": false
  },
- "256": {
-  "id": 256,
+ "369": {
+  "id": 369,
   "w": 1280,
   "h": 1088,
   "frames": 13,
-  "speed": 1.619,
+  "speed": 0.506,
   "repaired": 0.0,
-  "preview": true
+  "preview": false
+ },
+ "931": {
+  "id": 931,
+  "w": 1280,
+  "h": 1088,
+  "frames": 13,
+  "speed": 0.519,
+  "repaired": 0.0001,
+  "preview": false
+ },
+ "1017": {
+  "id": 1017,
+  "w": 1280,
+  "h": 1120,
+  "frames": 13,
+  "speed": 0.097,
+  "repaired": 0.0001,
+  "preview": false
  }
 }
