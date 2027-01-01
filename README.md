@@ -85,7 +85,7 @@ flowchart TD
 ## Results
 
 <!-- results -->
-_Filled by `scripts/readme_results.py` from `web/data/metrics.json`._
+_The final benchmark is still running. Its numbers will appear here._
 <!-- /results -->
 
 How to read this fairly: the optical-flow baselines are used as published and were not tuned for this task. On damaged
